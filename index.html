@@ -409,6 +409,50 @@
         let liteTemporarilyUnavailable = false;
         let deferredInstallPrompt = null;
 
+        if (!document.querySelector('link[rel="manifest"]')) {
+            const baseUrl = location.href.split('#')[0].split('?')[0];
+            const scopeUrl = baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1);
+            const fallbackManifest = {
+                id: scopeUrl,
+                name: 'Zkydev Journal - Pandu',
+                short_name: 'Zkydev',
+                description: 'Sistem dokumentasi personal Pandu. Kelola tugas, diary harian, dan teman curhat cerdas.',
+                lang: 'id',
+                start_url: baseUrl,
+                scope: scopeUrl,
+                display: 'standalone',
+                theme_color: '#3b82f6',
+                background_color: '#f0f7ff',
+                icons: [
+                    { src: 'https://i.ibb.co.com/gFRF3vwM/Gemini-Generated-Image-roxvrwroxvrwroxv.jpg', sizes: '512x512', type: 'image/jpeg', purpose: 'any' }
+                ]
+            };
+            const manifestLink = document.createElement('link');
+            manifestLink.rel = 'manifest';
+            manifestLink.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(fallbackManifest));
+            document.head.appendChild(manifestLink);
+        }
+
+        if ('serviceWorker' in navigator && !document.getElementById('vite-plugin-pwa:inline-sw') && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+            window.addEventListener('load', async () => {
+                try {
+                    const existing = await navigator.serviceWorker.getRegistration('/');
+                    if (existing && existing.active) return;
+                    const res = await fetch('/sw.js', { credentials: 'include', cache: 'no-store' });
+                    const ct = (res.headers.get('content-type') || '').toLowerCase();
+                    if (res.ok && ct.includes('javascript')) {
+                        await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+                    } else {
+                        const devSwRes = await fetch('/dev-sw.js?dev-sw', { credentials: 'include', cache: 'no-store' });
+                        const devCt = (devSwRes.headers.get('content-type') || '').toLowerCase();
+                        if (devSwRes.ok && devCt.includes('javascript')) {
+                            await navigator.serviceWorker.register('/dev-sw.js?dev-sw', { scope: '/' });
+                        }
+                    }
+                } catch (err) {}
+            });
+        }
+
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredInstallPrompt = e;
