@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Zkydev Journal - Pandu</title>
+    <meta name="description" content="Sistem dokumentasi personal Pandu. Kelola tugas, diary harian, dan teman curhat cerdas.">
+    <meta name="theme-color" content="#3b82f6">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Zkydev">
+
+    <meta property="og:title" content="Zkydev Journal - Pandu">
+    <meta property="og:description" content="Sistem dokumentasi personal Pandu. Kelola tugas, diary harian, dan teman curhat cerdas.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="/pwa-512x512.png">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <link rel="icon" type="image/png" href="/favicon.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        html {
+            -webkit-tap-highlight-color: transparent;
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background: #f0f7ff;
+            overscroll-behavior-y: contain;
+        }
+        button, a, input, select, textarea {
+            touch-action: manipulation;
+        }
+        .serif {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        /* Ringan tanpa backdrop-blur berat di container panjang supaya HP tetap 60fps */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.97);
+            border: 1px solid rgba(59, 130, 246, 0.12);
+        }
+        .modal-backdrop {
+            background: rgba(30, 58, 138, 0.48);
+        }
+        .custom-scrollbar {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #dbeafe; border-radius: 10px; }
+        .deadline-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-weight: 800;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .chat-bubble-bot {
+            background: #eff6ff;
+            border-radius: 20px 20px 20px 5px;
+            border: 1px solid #dbeafe;
+        }
+        .chat-bubble-bot.roast {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            color: #7f1d1d;
+        }
+        .chat-bubble-user {
+            background: #f8fafc;
+            border-radius: 20px 20px 5px 20px;
+            border: 1px solid #e2e8f0;
+        }
+        .loader {
+            border-top-color: #3b82f6;
+            animation: spinner 1s linear infinite;
+        }
+        @keyframes spinner {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .profile-container:hover .overlay { opacity: 1; }
+        /* Accordion GPU-friendly tanpa layout thrashing max-height */
+        .detail-grid {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease;
+        }
+        .detail-grid.open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            margin-top: 12px;
+        }
+        .detail-grid-inner { overflow: hidden; }
+        .perf-card { contain: layout style; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-28 sm:pb-20 antialiased selection:bg-blue-200 selection:text-blue-900">
+
+    <header class="py-8 sm:py-12 text-center px-4 flex flex-col items-center">
+        <div class="relative w-28 h-28 sm:w-32 sm:h-32 mb-5 group">
+            <div class="absolute -inset-1 bg-gradient-to-tr from-blue-500 to-yellow-400 rounded-[2rem] opacity-25 group-hover:opacity-45 transition-opacity duration-300"></div>
+            <img
+                src="/app-logo.jpg"
+                onerror="this.onerror=null;this.src='https://i.ibb.co.com/gFRF3vwM/Gemini-Generated-Image-roxvrwroxvrwroxv.jpg';"
+                alt="Logo Zkydev Journal"
+                width="128"
+                height="128"
+                class="relative w-full h-full object-cover rounded-[2rem] shadow-2xl border-4 border-white transform group-hover:scale-105 transition-transform duration-300 bg-[#0a1320]"
+            >
+        </div>
+
+        <h1 class="serif text-4xl md:text-5xl text-blue-900 mb-3">Pandu's Dev Journal 💻⚡</h1>
+        <p class="text-blue-500 text-sm leading-relaxed max-w-lg mx-auto font-medium mb-2">
+            Sistem dokumentasi personal Pandu. Kelola tugas, diary harian, dan teman curhat cerdas.
+        </p>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-3 sm:px-4 relative mb-6 sm:mb-0">
+
+        <div class="fixed bottom-4 left-4 sm:bottom-5 sm:left-5 z-40">
+            <button type="button" onclick="window.showMotivation()" class="bg-gradient-to-br from-yellow-400 to-orange-500 p-3 sm:p-3.5 rounded-full shadow-lg border-2 border-white hover:scale-110 active:scale-95 transition-transform flex items-center justify-center group" title="Beri aku motivasi!" aria-label="Buka kutipan motivasi">
+                <span class="text-lg sm:text-xl">💡</span>
+            </button>
+        </div>
+        <div class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40">
+            <button type="button" onclick="window.toggleSettings()" class="bg-white p-3 sm:p-3.5 rounded-full shadow-lg border border-blue-100 hover:rotate-45 active:scale-95 transition-transform" title="Pengaturan" aria-label="Buka Pengaturan">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 sm:h-6 sm:w-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg>
+            </button>
+        </div>
+
+        <section class="glass-card p-5 sm:p-8 rounded-[2.5rem] shadow-2xl border-t-4 border-blue-500 flex flex-col min-h-[540px] sm:min-h-[660px]">
+
+            <div class="flex flex-col items-center mb-7 text-center">
+                <button type="button" onclick="document.getElementById('file-input').click()" aria-label="Ubah foto profil Pandu" class="profile-container relative w-28 h-28 sm:w-32 sm:h-32 rounded-full border-4 border-white shadow-lg overflow-hidden mb-3 bg-blue-50 flex items-center justify-center cursor-pointer group">
+                    <img id="profile-img-display" src="" alt="Foto Profil Pandu" class="hidden w-full h-full object-cover">
+                    <span id="profile-init" class="text-4xl font-bold text-blue-400">P</span>
+                    <div class="overlay absolute inset-0 bg-blue-600/20 opacity-0 transition-opacity flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+                    </div>
+                </button>
+                <input type="file" id="file-input" class="hidden" accept="image/*" onchange="window.handleImageUpload(event)">
+
+                <h2 class="serif text-3xl text-blue-700 mb-1">Pandu 👨‍💻</h2>
+                <div class="flex flex-col items-center gap-2">
+                    <div class="bg-blue-50/50 border border-blue-100 px-4 py-1.5 rounded-2xl shadow-sm inline-block">
+                        <p class="text-[10px] uppercase tracking-widest text-blue-400 font-bold">Lahir: 04 Okt 2003</p>
+                        <p class="text-xs text-blue-600 font-bold" id="age-display">-- Tahun</p>
+                    </div>
+                    <div class="w-full min-w-[200px] mt-1 bg-white p-2 rounded-xl border border-blue-50 shadow-sm">
+                        <div class="flex justify-between text-[9px] text-blue-500 font-bold mb-1 px-1">
+                            <span id="year-label" class="tracking-widest">TAHUN BERJALAN</span>
+                            <span id="year-progress-text">0%</span>
+                        </div>
+                        <div class="h-2 w-full bg-blue-50 rounded-full overflow-hidden">
+                            <div id="year-progress-bar" class="h-full bg-gradient-to-r from-blue-400 to-blue-600 rounded-full transition-all duration-700" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <nav aria-label="Navigasi tab jurnal" class="flex bg-blue-50 p-1.5 rounded-2xl text-[9.5px] sm:text-[10px] font-bold w-full max-w-[400px] mt-6 overflow-x-auto custom-scrollbar">
+                    <button type="button" onclick="window.switchTab('tasks')" id="tab-tasks" class="flex-1 px-2 py-2 rounded-xl transition-colors whitespace-nowrap">TUGAS</button>
+                    <button type="button" onclick="window.switchTab('wishlist')" id="tab-wishlist" class="flex-1 px-2 py-2 rounded-xl transition-colors whitespace-nowrap">WISHLIST</button>
+                    <button type="button" onclick="window.switchTab('diary')" id="tab-diary" class="flex-1 px-2 py-2 rounded-xl transition-colors whitespace-nowrap">DIARY 📖</button>
+                    <button type="button" onclick="window.switchTab('chat')" id="tab-chat" class="flex-1 px-2 py-2 rounded-xl transition-colors text-blue-500 whitespace-nowrap">ZKYDEV 🤖</button>
+                </nav>
+            </div>
+
+            <div id="main-content" class="flex flex-col flex-1 overflow-hidden">
+
+                <!-- TUGAS & WISHLIST -->
+                <div id="input-area" class="space-y-3 mb-6">
+                    <input type="text" id="item-input" onkeypress="if(event.key==='Enter') window.addItem()" placeholder="Apa yang mau dikerjakan hari ini, Pan?" aria-label="Input tugas atau wishlist" class="w-full px-4 py-3 rounded-xl border-none bg-blue-50/50 focus:ring-2 focus:ring-blue-300 outline-none text-sm placeholder-blue-300 text-blue-800">
+                    <div class="flex gap-2">
+                        <input type="date" id="date-input" aria-label="Tanggal tenggat tugas" class="flex-1 px-4 py-2 rounded-xl border-none bg-blue-50/50 text-sm outline-none text-blue-700">
+                        <button type="button" id="wa-share-btn" onclick="window.shareTasksToWA()" class="hidden bg-green-500 text-white px-3 py-2 rounded-xl font-bold hover:bg-green-600 active:scale-95 transition shadow-md text-sm items-center justify-center" title="Kirim Laporan Tugas ke WA" aria-label="Kirim Laporan Tugas ke WhatsApp">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.099-.458.049-.606.135-.135.297-.347.446-.521.149-.173.198-.297.297-.495.099-.198.049-.372-.025-.521-.074-.149-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.463 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                        </button>
+                        <button type="button" onclick="window.addItem()" class="bg-blue-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-blue-700 active:scale-95 transition shadow-md text-sm">Tambah</button>
+                    </div>
+                </div>
+
+                <div id="list-container" class="flex-1 space-y-3 overflow-y-auto custom-scrollbar pr-1"></div>
+
+                <!-- DIARY HARIAN -->
+                <div id="diary-container" class="hidden flex-1 flex flex-col overflow-hidden">
+
+                    <!-- List Diary -->
+                    <div id="diary-list-view" class="flex flex-col flex-1 overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 mb-4 px-1">
+                            <div>
+                                <h3 class="text-sm font-bold text-blue-900">📖 Diary Harian</h3>
+                                <p class="text-[10px] text-blue-400">Ceritamu tersimpan per tanggal &amp; bisa diajak ngobrol sama Zkydev</p>
+                            </div>
+                            <button type="button" onclick="window.openDiaryEditor()" class="bg-blue-600 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow-md hover:bg-blue-700 active:scale-95 transition shrink-0">
+                                + Tulis Cerita
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2 mb-4">
+                            <input type="date" id="diary-filter-date" onchange="window.renderDiary()" aria-label="Filter diary berdasarkan tanggal" class="flex-1 px-3.5 py-2 rounded-xl border border-blue-100 bg-blue-50/50 text-xs outline-none text-blue-700">
+                            <button type="button" id="diary-clear-filter-btn" onclick="window.clearDiaryDateFilter()" class="hidden px-3 py-2 rounded-xl bg-blue-50 text-blue-600 text-xs font-bold border border-blue-100 hover:bg-blue-100 transition">Semua</button>
+                        </div>
+
+                        <div id="diary-list" class="flex-1 overflow-y-auto custom-scrollbar space-y-3 pr-1"></div>
+                    </div>
+
+                    <!-- Editor Diary -->
+                    <div id="diary-editor-view" class="hidden flex-1 flex flex-col bg-white rounded-2xl border border-blue-100 shadow-sm overflow-hidden min-h-[340px]">
+                        <input type="hidden" id="diary-edit-id">
+                        <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-blue-50/60 border-b border-blue-100">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="window.showDiaryList()" class="text-blue-500 font-bold text-xs hover:text-blue-700 transition">← Kembali</button>
+                                <span id="diary-date-pretty" class="text-[11px] font-bold text-blue-800">Hari ini</span>
+                            </div>
+                            <input type="date" id="diary-edit-date" onchange="window.updateDiaryPrettyDate()" aria-label="Tanggal cerita diary" class="px-2.5 py-1 rounded-lg border border-blue-200 bg-white text-xs font-semibold text-blue-800 outline-none">
+                        </div>
+
+                        <div class="px-4 py-2.5 bg-blue-50/30 border-b border-blue-100 flex items-center gap-1.5 overflow-x-auto custom-scrollbar" id="diary-mood-picker"></div>
+
+                        <div class="px-4 py-2.5 border-b border-gray-100">
+                            <input type="text" id="diary-edit-title" placeholder="Judul ceritamu hari ini..." aria-label="Judul diary" class="w-full bg-transparent border-none focus:outline-none text-sm font-bold text-blue-900 placeholder-blue-300">
+                        </div>
+
+                        <div class="px-4 py-2 bg-gray-50 border-b border-gray-100 flex items-center justify-between">
+                            <label class="flex items-center gap-1.5 text-[10px] font-bold text-gray-500 cursor-pointer">
+                                <input type="checkbox" id="diary-edit-secret" class="rounded text-blue-500 focus:ring-blue-500">
+                                🔒 Kunci Cerita (Perlu PIN &amp; dirahasiakan dari AI)
+                            </label>
+                        </div>
+
+                        <textarea id="diary-edit-content" placeholder="Gimana harimu, Pan? Ceritain aja kejadian seru, capeknya kuliah, atau hal random hari ini..." aria-label="Isi cerita diary" class="flex-1 w-full p-4 bg-transparent focus:outline-none text-sm text-gray-700 resize-none custom-scrollbar leading-relaxed min-h-[170px]"></textarea>
+
+                        <div class="flex gap-2 p-3 bg-gray-50 border-t border-gray-100">
+                            <button type="button" onclick="window.showDiaryList()" class="flex-1 bg-white border border-gray-200 text-gray-600 py-2 rounded-xl font-bold text-xs hover:bg-gray-100 transition">Batal</button>
+                            <button type="button" id="save-diary-btn" onclick="window.saveDiary()" class="flex-1 bg-blue-600 text-white py-2 rounded-xl font-bold text-xs hover:bg-blue-700 shadow-md transition">Simpan ✅</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ZKYDEV CHAT -->
+                <div id="chat-container" class="hidden flex-1 flex flex-col overflow-hidden">
+                    <div class="flex flex-wrap justify-between items-center mb-2 px-1 gap-1.5">
+                        <span class="text-[10px] font-bold text-blue-500 tracking-wider sm:tracking-widest uppercase" id="bot-status-title">Zkydev · Teman Curhat &amp; Tugas</span>
+                        <div class="flex gap-1.5 shrink-0">
+                            <button type="button" onclick="window.requestDailySummary()" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-700 transition-colors flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-lg">📊 SUMMARY</button>
+                            <button type="button" onclick="window.toggleVoice()" id="voice-toggle" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 transition-colors flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-lg">🔈 OFF</button>
+                            <button type="button" onclick="window.resetChat()" class="text-[10px] font-bold text-red-400 hover:text-red-600 transition-colors flex items-center gap-1 px-1">CLEAR</button>
+                        </div>
+                    </div>
+                    <div id="chat-messages" class="flex-1 overflow-y-auto custom-scrollbar space-y-3.5 mb-3 pr-1 text-sm min-h-[210px] sm:min-h-[260px] max-h-[380px] sm:max-h-[420px]">
+                        <div class="chat-bubble-bot p-4 text-blue-800 leading-relaxed" id="welcome-bot-msg">
+                            Halo <strong>Pandu</strong>! Aku Zkydev, teman curhat sekaligus <em>partner produktivitasmu</em> 😊✨ Ada cerita seru di <strong>Diary</strong> hari ini, lagi capek kuliah, atau butuh ide tugas harian yang <strong>seru &amp; nggak monoton</strong>? Cerita aja di sini, aku selalu siap dengerin! 🥹💡<br><br>
+                            <em class="text-xs">Tips: Aku bisa baca diary harianmu yang nggak dikunci lho, jadi kita bisa langsung ngobrolin ceritamu!</em>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 p-2 bg-blue-50 rounded-2xl border border-blue-100">
+                        <input type="text" id="chat-input" onkeypress="if(event.key==='Enter') window.sendMessage()" placeholder="Cerita apa hari ini atau ketik pesan..." aria-label="Tulis pesan untuk Zkydev" class="flex-1 min-w-0 px-4 py-2 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-300 outline-none text-sm text-blue-800">
+                        <button type="button" onclick="window.sendMessage()" class="bg-blue-600 text-white p-2.5 rounded-xl hover:bg-blue-700 active:scale-95 transition shrink-0" aria-label="Kirim pesan">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS MODAL -->
+        <div id="settings-modal" class="hidden fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+                <h3 id="settings-title" class="font-bold mb-4 text-blue-900 text-center text-xl">Zkydev Settings ⚙️</h3>
+
+                <div id="pwa-install-wrap" class="hidden mb-4">
+                    <button type="button" onclick="window.triggerPWAInstall()" class="w-full py-2.5 px-4 rounded-xl bg-blue-600 text-white text-xs font-bold shadow-sm hover:bg-blue-700 active:scale-95 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Pasang Aplikasi (Install)
+                    </button>
+                </div>
+
+                <div class="mb-5">
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="api-key-input" class="text-xs font-bold text-blue-800">API Key Gemini AI</label>
+                        <button type="button" onclick="window.toggleApiKeyVisibility()" id="toggle-key-vis" class="text-[10px] font-bold text-blue-500 hover:text-blue-700">Lihat</button>
+                    </div>
+                    <input type="password" id="api-key-input" placeholder="AIza..." class="w-full px-4 py-2 bg-blue-50 rounded-lg border border-blue-100 focus:ring-2 focus:ring-blue-300 text-sm text-blue-800 outline-none">
+                    <p id="api-key-status" class="text-[10px] text-blue-500 mt-1">Belum ada API Key tersimpan.</p>
+                </div>
+
+                <div class="mb-4 bg-blue-50/70 p-3 rounded-xl border border-blue-100">
+                    <label for="model-pref-select" class="text-xs font-bold text-blue-800 block mb-1">Model AI (Obrolan Sehari-hari)</label>
+                    <select id="model-pref-select" class="w-full px-3 py-2 bg-white rounded-lg border border-blue-200 text-xs font-semibold text-blue-900 outline-none focus:ring-2 focus:ring-blue-300">
+                        <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash Lite — Ringan &amp; Obrolan Harian (Bawaan)</option>
+                        <option value="auto">Otomatis (Flash Lite → cadangan Hydrogen bila sibuk)</option>
+                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Penalaran Lebih Tinggi, Limit 20/hari)</option>
+                    </select>
+                    <p class="text-[9.5px] text-blue-600 mt-1.5 leading-snug">Mode bawaan memakai <b>Gemini 3.1 Flash Lite</b> yang ringan, cepat, dan hemat kuota untuk ngobrol sehari-hari.</p>
+                </div>
+
+                <div class="flex justify-between items-center bg-red-50 p-3 rounded-xl mb-4 border border-red-100">
+                    <div>
+                        <span class="text-xs font-bold text-red-800 block">Mode Galak (Roast) 😈</span>
+                        <span class="text-[9px] text-red-500">AI akan menyindir tugasmu yg telat dengan gaya kocak.</span>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="roast-toggle" aria-label="Aktifkan Mode Galak Roast" class="sr-only peer" onchange="window.toggleRoastMode()">
+                        <div class="w-9 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-red-500"></div>
+                    </label>
+                </div>
+
+                <div class="flex justify-between items-center bg-yellow-50 p-3 rounded-xl mb-4 border border-yellow-100">
+                    <div>
+                        <span class="text-xs font-bold text-yellow-800 block">PIN Diary Rahasia 🔐</span>
+                        <span class="text-[9px] text-yellow-600" id="pin-status-text">Belum diset</span>
+                    </div>
+                    <button type="button" onclick="window.showPinModal('set')" class="text-[10px] bg-white border border-yellow-200 px-3 py-1.5 rounded-lg font-bold text-yellow-700 shadow-sm hover:bg-yellow-100">Ubah PIN</button>
+                </div>
+
+                <div class="border-t border-blue-100 pt-4 mb-5">
+                    <p class="text-xs font-bold text-blue-800 mb-1">Transfer Data Aplikasi</p>
+                    <p class="text-[9px] text-blue-400 mb-3">Pindahkan data Tugas &amp; Diary antar HP.</p>
+                    <button type="button" onclick="window.exportTasksCode()" class="w-full mb-3 py-2.5 bg-emerald-50 text-emerald-600 rounded-lg text-[11px] font-bold hover:bg-emerald-100 transition-colors border border-emerald-200 shadow-sm flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg> 1. Salin Kode Data Saya
+                    </button>
+                    <div class="flex gap-2">
+                        <input type="text" id="import-code-input" placeholder="Paste kode di sini..." aria-label="Kode transfer data" class="flex-1 min-w-0 px-3 py-2 bg-white border border-blue-200 rounded-lg text-xs outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100 transition-all text-blue-800 placeholder-blue-300">
+                        <button type="button" onclick="window.importTasksCode()" class="py-2.5 px-4 bg-orange-50 text-orange-600 rounded-lg text-[11px] font-bold hover:bg-orange-100 transition-colors border border-orange-200 shadow-sm flex items-center justify-center shrink-0">Tarik Data</button>
+                    </div>
+                </div>
+
+                <div class="flex gap-2">
+                    <button type="button" onclick="window.toggleSettings()" class="flex-1 py-3 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition-colors">Tutup</button>
+                    <button type="button" onclick="window.saveApiKey()" class="flex-1 py-3 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 transition-colors">Simpan Pengaturan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PIN MODAL -->
+        <div id="pin-modal" class="hidden fixed inset-0 modal-backdrop z-[60] flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div class="bg-white rounded-[2rem] p-6 max-w-xs w-full shadow-2xl text-center border-t-8 border-blue-600">
+                <h3 class="font-bold text-blue-900 mb-2 text-xl" id="pin-modal-title">🔒 Brankas Rahasia</h3>
+                <p id="pin-msg" class="text-xs text-gray-500 mb-4">Masukkan 4 digit PIN Anda.</p>
+                <input type="hidden" id="pin-modal-action">
+                <input type="password" id="pin-input" maxlength="4" placeholder="••••" aria-label="Masukkan 4 digit PIN" class="w-32 mx-auto px-4 py-3 bg-blue-50 rounded-xl border border-blue-100 focus:ring-2 focus:ring-blue-400 outline-none text-center text-2xl tracking-[0.5em] font-bold text-blue-900 mb-5 block" inputmode="numeric">
+                <div class="flex gap-2">
+                    <button type="button" onclick="window.closePinModal()" class="flex-1 py-2 bg-gray-100 text-gray-600 rounded-xl text-sm font-bold hover:bg-gray-200 transition">Batal</button>
+                    <button type="button" onclick="window.submitPin()" class="flex-1 py-2 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-md hover:bg-blue-700 transition">OK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOTIVATION MODAL -->
+        <div id="motivation-modal" class="hidden fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+            <div class="bg-white rounded-[2rem] p-8 max-w-sm w-full shadow-2xl relative text-center border-t-8 border-yellow-400">
+                <button type="button" onclick="window.closeMotivation()" aria-label="Tutup motivasi" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+                <div class="text-5xl mb-2 opacity-20 text-yellow-500">❝</div>
+                <div id="motivation-text" class="text-gray-700 font-serif text-lg leading-relaxed mb-6">Memuat inspirasi...</div>
+                <div id="motivation-author" class="text-xs font-bold text-blue-600 uppercase tracking-widest mb-1"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- EDIT TASK MODAL -->
+    <div id="edit-modal" class="hidden fixed inset-0 modal-backdrop z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full shadow-2xl">
+            <h3 class="font-bold mb-4 text-blue-900">Edit Tugas ✏️</h3>
+            <input type="text" id="edit-text-input" aria-label="Edit nama tugas" class="w-full px-4 py-3 bg-blue-50 rounded-xl border-none focus:ring-2 focus:ring-blue-300 outline-none text-sm text-blue-800 mb-3">
+            <input type="date" id="edit-date-input" aria-label="Edit tanggal tugas" class="w-full px-4 py-2 bg-blue-50 rounded-xl border-none text-sm outline-none text-blue-700 mb-5">
+            <input type="hidden" id="edit-id-input">
+            <div class="flex gap-2">
+                <button type="button" onclick="window.closeEditModal()" class="flex-1 py-2.5 text-sm text-gray-500 font-bold hover:bg-gray-100 rounded-xl transition-colors">Batal</button>
+                <button type="button" onclick="window.saveEdit()" class="flex-1 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-bold shadow-lg hover:bg-blue-700 transition-colors">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-toast" role="status" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold border transition-all max-w-[90vw] text-center"></div>
+
+    <script>
+        const GEMINI_MODEL = 'gemini-3.1-flash-lite';
+        const GEMINI_FALLBACK_MODEL = 'gemini-4-hydrogen';
+        const DIARY_MOODS = ['😊 Senang', '🔥 Semangat', '😎 Santai', '😴 Capek', '🤯 Pusing', '🥹 Galau'];
+        const ROAST_ANGLES = [
+            'komentator sarkas super julid tapi kocak yang nyinyirin kebiasaan nunda-nunda pakai analogi receh',
+            'senior IT sinis bermulut pedas yang heran lihat daftar tugas menumpuk sementara orangnya malah santai',
+            'dosen killer berlidah tajam yang hobi nyindir keras sampai kena mental tapi lucu',
+            'tukang roasting profesional tanpa ampun yang terus nyindir pedas tapi bikin ngakak'
+        ];
+
+        let liteTemporarilyUnavailable = false;
+        let deferredInstallPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const wrap = document.getElementById('pwa-install-wrap');
+            if (wrap) wrap.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const wrap = document.getElementById('pwa-install-wrap');
+            if (wrap) wrap.classList.add('hidden');
+            window.showToast('✅ Zkydev Journal berhasil dipasang!');
+        });
+
+        window.triggerPWAInstall = async function() {
+            if (!deferredInstallPrompt) return;
+            await deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+                const wrap = document.getElementById('pwa-install-wrap');
+                if (wrap) wrap.classList.add('hidden');
+            }
+        };
+
+        window.showToast = function(message, isError = false) {
+            const toast = document.getElementById('app-toast');
+            if (!toast) return;
+            toast.innerText = message;
+            toast.className = `fixed top-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold border transition-all max-w-[90vw] text-center ${
+                isError ? 'bg-red-50 text-red-700 border-red-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            }`;
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+        };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeJsonParse(raw, fallback) {
+            if (!raw) return fallback;
+            try {
+                const parsed = JSON.parse(raw);
+                return parsed ?? fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function getTodayISO() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDiaryDateId(dateIso) {
+            if (!dateIso) return 'Tanpa Tanggal';
+            const parts = dateIso.split('-').map(Number);
+            if (parts.length !== 3 || parts.some(Number.isNaN)) return dateIso;
+            const d = new Date(parts[0], parts[1] - 1, parts[2]);
+            return d.toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        function formatChatHtml(input) {
+            const escaped = escapeHtml(input);
+            const codePlaceholders = [];
+            let text = escaped.replace(/`([^`\n]+)`/g, (_, code) => {
+                const token = `\u0000CODE${codePlaceholders.length}\u0000`;
+                codePlaceholders.push(
+                    `<code class="px-1.5 py-0.5 rounded bg-blue-100/70 text-blue-900 font-mono text-[12px]">${code}</code>`
+                );
+                return token;
+            });
+            text = text.replace(/\*\*\*([^*\n]+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+            text = text.replace(/\*\*((?:(?!\*\*).)+?)\*\*/g, '<strong>$1</strong>');
+            text = text.replace(/(^|[^\w*])\*([^\s*\n](?:[^*\n]*?[^\s*\n])?)\*(?=[^\w*]|$)/gm, '$1<em>$2</em>');
+            text = text.replace(/(^|[^\w_])_([^\s_\n](?:[^_\n]*?[^\s_\n])?)_(?=[^\w_]|$)/gm, '$1<em>$2</em>');
+            text = text.replace(/^(?:-|\*) (.+)$/gm, '• $1');
+            text = text.replace(/\n/g, '<br>');
+            text = text.replace(/\u0000CODE(\d+)\u0000/g, (_, idx) => codePlaceholders[Number(idx)] ?? '');
+            return text;
+        }
+
+        function loadInitialDiary() {
+            const raw = localStorage.getItem('pandu_diary');
+            const parsed = safeJsonParse(raw, null);
+            if (Array.isArray(parsed)) {
+                return parsed.map(d => ({
+                    id: d.id || Date.now(),
+                    date: d.date || getTodayISO(),
+                    mood: d.mood || '😊 Senang',
+                    title: d.title || 'Cerita Harian',
+                    content: d.content || '',
+                    isSecret: !!d.isSecret
+                }));
+            }
+            return [];
+        }
+
+        let state = {
+            activeTab: 'tasks',
+            items: safeJsonParse(localStorage.getItem('pandu_items'), []) || [],
+            diary: loadInitialDiary(),
+            selectedMood: '😊 Senang',
+            apiKey: (localStorage.getItem('pandu_api_key') || '').trim(),
+            profileImg: localStorage.getItem('pandu_profile_img') || '',
+            openDetailId: null,
+            isVoiceOn: false,
+            roastMode: localStorage.getItem('pandu_roast') === 'true',
+            secretPin: localStorage.getItem('pandu_secret_pin') || null,
+            modelPref: localStorage.getItem('pandu_model_pref') || GEMINI_MODEL,
+            pendingDiaryIdToOpen: null,
+            chatHistory: []
+        };
+
+        window.calculateAge = function() {
+            const birth = new Date('2003-10-04');
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            if (today.getMonth() < birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate())) age--;
+            document.getElementById('age-display').innerText = `${age} Tahun`;
+        };
+
+        window.calculateYearProgress = function() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const start = new Date(year, 0, 1);
+            const end = new Date(year + 1, 0, 1);
+            const progress = ((now - start) / (end - start)) * 100;
+            document.getElementById('year-label').innerText = `TAHUN ${year}`;
+            document.getElementById('year-progress-text').innerText = `${progress.toFixed(1)}%`;
+            setTimeout(() => { document.getElementById('year-progress-bar').style.width = `${progress}%`; }, 200);
+        };
+
+        window.handleImageUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxSide = 360;
+                    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    const dataUrl = ctx ? (ctx.drawImage(img, 0, 0, canvas.width, canvas.height), canvas.toDataURL('image/jpeg', 0.82)) : e.target.result;
+                    state.profileImg = dataUrl;
+                    localStorage.setItem('pandu_profile_img', dataUrl);
+                    window.updateProfileUI();
+                    window.showToast('📸 Foto profil diperbarui!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.syncApiKeyInput = function() {
+            const input = document.getElementById('api-key-input');
+            const statusEl = document.getElementById('api-key-status');
+            if (input) input.value = state.apiKey || '';
+            if (statusEl) {
+                if (state.apiKey) {
+                    statusEl.innerText = `API Key tersimpan (akhiran ...${state.apiKey.slice(-4)})`;
+                    statusEl.className = 'text-[10px] text-emerald-600 font-semibold mt-1';
+                } else {
+                    statusEl.innerText = 'Belum ada API Key tersimpan.';
+                    statusEl.className = 'text-[10px] text-blue-500 mt-1';
+                }
+            }
+            const modelSel = document.getElementById('model-pref-select');
+            if (modelSel) modelSel.value = state.modelPref || GEMINI_MODEL;
+        };
+
+        window.toggleApiKeyVisibility = function() {
+            const input = document.getElementById('api-key-input');
+            const btn = document.getElementById('toggle-key-vis');
+            if (!input || !btn) return;
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.innerText = 'Sembunyikan';
+            } else {
+                input.type = 'password';
+                btn.innerText = 'Lihat';
+            }
+        };
+
+        window.updateProfileUI = function() {
+            const imgDisplay = document.getElementById('profile-img-display');
+            const initDisplay = document.getElementById('profile-init');
+            if (state.profileImg) {
+                imgDisplay.src = state.profileImg;
+                imgDisplay.classList.remove('hidden');
+                initDisplay.classList.add('hidden');
+            } else {
+                imgDisplay.classList.add('hidden');
+                initDisplay.classList.remove('hidden');
+            }
+
+            window.syncApiKeyInput();
+            document.getElementById('roast-toggle').checked = state.roastMode;
+            document.getElementById('pin-status-text').innerText = state.secretPin ? 'PIN sudah aktif' : 'Belum diset';
+
+            const statusTitle = document.getElementById('bot-status-title');
+            const welcomeMsg = document.getElementById('welcome-bot-msg');
+            if (state.roastMode) {
+                if (statusTitle) {
+                    statusTitle.innerText = 'Zkydev (Mode Galak 😈)';
+                    statusTitle.className = 'text-[10px] font-bold text-red-500 tracking-wider sm:tracking-widest uppercase';
+                }
+                if (welcomeMsg) {
+                    welcomeMsg.innerHTML = 'Oh, masih hidup lu <strong>Pandu</strong>? Kirain udah <em>pensiun dini</em> gara-gara kebanyakan rebahan 🙄💀 Tugas tuh lihat masih numpuk, sempet-sempetnya buka chat. Cepetan mau ngomong apa—kalau nggak jelas <strong>langsung gue roasting abis-abisan</strong>, tapi yaudah <em>minimal kelarin satu lah biar hidup lu ada progresnya dikit.</em> 😈🔥';
+                    welcomeMsg.classList.add('roast');
+                }
+            } else {
+                if (statusTitle) {
+                    statusTitle.innerText = 'Zkydev · Teman Curhat & Tugas';
+                    statusTitle.className = 'text-[10px] font-bold text-blue-500 tracking-wider sm:tracking-widest uppercase';
+                }
+                if (welcomeMsg) {
+                    welcomeMsg.innerHTML = 'Halo <strong>Pandu</strong>! Aku Zkydev, teman curhat sekaligus <em>partner produktivitasmu</em> 😊✨ Ada cerita seru di <strong>Diary</strong> hari ini, lagi capek kuliah, atau butuh ide tugas harian yang <strong>seru &amp; nggak monoton</strong>? Cerita aja di sini, aku selalu siap dengerin! 🥹💡<br><br><em class="text-xs">Tips: Aku bisa baca diary harianmu yang nggak dikunci lho, jadi kita bisa langsung ngobrolin ceritamu!</em>';
+                    welcomeMsg.classList.remove('roast');
+                }
+            }
+        };
+
+        window.switchTab = function(tab) {
+            state.activeTab = tab;
+            state.openDetailId = null;
+            document.getElementById('input-area').classList.toggle('hidden', tab === 'chat' || tab === 'diary');
+            document.getElementById('list-container').classList.toggle('hidden', tab === 'chat' || tab === 'diary');
+            document.getElementById('diary-container').classList.toggle('hidden', tab !== 'diary');
+            document.getElementById('chat-container').classList.toggle('hidden', tab !== 'chat');
+
+            const itemInput = document.getElementById('item-input');
+            const dateInput = document.getElementById('date-input');
+            const waBtn = document.getElementById('wa-share-btn');
+            if (tab === 'tasks') {
+                itemInput.placeholder = 'Apa yang mau dikerjakan hari ini, Pan?';
+                dateInput.style.display = 'block';
+                waBtn.classList.remove('hidden');
+                waBtn.classList.add('flex');
+            } else if (tab === 'wishlist') {
+                itemInput.placeholder = 'Tulis wishlist atau impianmu, Pan...';
+                dateInput.style.display = 'none';
+                waBtn.classList.add('hidden');
+                waBtn.classList.remove('flex');
+            }
+
+            window.updateTabStyles();
+            if (tab === 'diary') {
+                window.showDiaryList();
+            } else if (tab !== 'chat') {
+                window.render();
+            }
+        };
+
+        window.updateTabStyles = function() {
+            ['tasks', 'wishlist', 'diary', 'chat'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if (btn) {
+                    btn.className = state.activeTab === t
+                        ? `flex-1 px-2 py-2 rounded-xl transition-colors font-bold ${t === 'chat' ? (state.roastMode ? 'text-red-600' : 'text-blue-700') : 'text-blue-600'} bg-white shadow-sm whitespace-nowrap`
+                        : 'flex-1 px-2 py-2 rounded-xl transition-colors font-bold text-blue-300 hover:text-blue-500 whitespace-nowrap';
+                }
+            });
+        };
+
+        /* --- SECRET VAULT PIN --- */
+        window.showPinModal = function(action, diaryId = null) {
+            document.getElementById('pin-modal-action').value = action;
+            document.getElementById('pin-input').value = '';
+            document.getElementById('pin-modal').classList.remove('hidden');
+            if (action === 'set') {
+                document.getElementById('pin-modal-title').innerText = 'Buat PIN Baru';
+                document.getElementById('pin-msg').innerText = 'Masukkan 4 angka sebagai PIN Rahasia.';
+            } else if (action === 'open') {
+                state.pendingDiaryIdToOpen = diaryId;
+                document.getElementById('pin-modal-title').innerText = 'Diary Dikunci';
+                document.getElementById('pin-msg').innerText = 'Masukkan PIN untuk membuka.';
+            }
+            setTimeout(() => document.getElementById('pin-input').focus(), 80);
+        };
+        window.closePinModal = function() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            state.pendingDiaryIdToOpen = null;
+        };
+        window.submitPin = function() {
+            const inputPin = document.getElementById('pin-input').value.replace(/\D/g, '');
+            const action = document.getElementById('pin-modal-action').value;
+            if (inputPin.length !== 4) {
+                window.showToast('PIN harus 4 digit angka!', true);
+                return;
+            }
+            if (action === 'set') {
+                state.secretPin = inputPin;
+                localStorage.setItem('pandu_secret_pin', inputPin);
+                document.getElementById('pin-status-text').innerText = 'PIN sudah aktif';
+                window.closePinModal();
+                window.showToast('🔐 PIN Berhasil diset!');
+            } else if (action === 'open') {
+                if (inputPin === state.secretPin) {
+                    const targetId = state.pendingDiaryIdToOpen;
+                    window.closePinModal();
+                    window._proceedOpenDiaryEditor(targetId);
+                } else {
+                    window.showToast('❌ PIN Salah!', true);
+                    document.getElementById('pin-input').value = '';
+                }
+            }
+        };
+
+        /* ==================== DIARY HARIAN SYSTEM ==================== */
+        window.saveDiaryToStorage = function() {
+            localStorage.setItem('pandu_diary', JSON.stringify(state.diary));
+        };
+
+        window.showDiaryList = function() {
+            document.getElementById('diary-list-view').classList.remove('hidden');
+            document.getElementById('diary-editor-view').classList.add('hidden');
+            window.renderDiary();
+        };
+
+        window.clearDiaryDateFilter = function() {
+            document.getElementById('diary-filter-date').value = '';
+            window.renderDiary();
+        };
+
+        window.renderMoodPicker = function() {
+            const container = document.getElementById('diary-mood-picker');
+            if (!container) return;
+            container.innerHTML = DIARY_MOODS.map(m => {
+                const active = state.selectedMood === m;
+                return `<button type="button" onclick="window.selectDiaryMood('${m}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold transition whitespace-nowrap shrink-0 ${
+                    active ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-blue-700 border border-blue-100 hover:bg-blue-50'
+                }">${m}</button>`;
+            }).join('');
+        };
+
+        window.selectDiaryMood = function(mood) {
+            state.selectedMood = mood;
+            window.renderMoodPicker();
+        };
+
+        window.updateDiaryPrettyDate = function() {
+            const val = document.getElementById('diary-edit-date').value;
+            document.getElementById('diary-date-pretty').innerText = formatDiaryDateId(val);
+        };
+
+        window.openDiaryEditor = function(id = null) {
+            if (id) {
+                const entry = state.diary.find(d => d.id === id);
+                if (entry && entry.isSecret && state.secretPin) {
+                    window.showPinModal('open', id);
+                    return;
+                }
+            }
+            window._proceedOpenDiaryEditor(id);
+        };
+
+        window._proceedOpenDiaryEditor = function(id) {
+            document.getElementById('diary-list-view').classList.add('hidden');
+            document.getElementById('diary-editor-view').classList.remove('hidden');
+
+            const idEl = document.getElementById('diary-edit-id');
+            const dateEl = document.getElementById('diary-edit-date');
+            const titleEl = document.getElementById('diary-edit-title');
+            const contentEl = document.getElementById('diary-edit-content');
+            const secretEl = document.getElementById('diary-edit-secret');
+
+            if (id) {
+                const entry = state.diary.find(d => d.id === id);
+                if (!entry) return;
+                idEl.value = entry.id;
+                dateEl.value = entry.date || getTodayISO();
+                state.selectedMood = entry.mood || '😊 Senang';
+                titleEl.value = entry.title || '';
+                contentEl.value = entry.content || '';
+                secretEl.checked = !!entry.isSecret;
+            } else {
+                const filterVal = document.getElementById('diary-filter-date').value;
+                idEl.value = '';
+                dateEl.value = filterVal || getTodayISO();
+                state.selectedMood = '😊 Senang';
+                titleEl.value = '';
+                contentEl.value = '';
+                secretEl.checked = false;
+            }
+
+            window.updateDiaryPrettyDate();
+            window.renderMoodPicker();
+        };
+
+        window.saveDiary = function() {
+            const isSecret = document.getElementById('diary-edit-secret').checked;
+            if (isSecret && !state.secretPin) {
+                window.showToast('Buat PIN Rahasia dulu di Pengaturan ⚙️ ya!', true);
+                return;
+            }
+            const idVal = document.getElementById('diary-edit-id').value;
+            const dateVal = document.getElementById('diary-edit-date').value || getTodayISO();
+            const titleVal = document.getElementById('diary-edit-title').value.trim() || `Cerita ${formatDiaryDateId(dateVal)}`;
+            const contentVal = document.getElementById('diary-edit-content').value.trim();
+
+            if (!contentVal) {
+                window.showToast('Tulis dulu ceritanya sebelum disimpan ya!', true);
+                return;
+            }
+
+            if (idVal) {
+                const numId = parseInt(idVal, 10);
+                state.diary = state.diary.map(d =>
+                    d.id === numId
+                        ? { ...d, date: dateVal, mood: state.selectedMood, title: titleVal, content: contentVal, isSecret }
+                        : d
+                );
+            } else {
+                state.diary.push({
+                    id: Date.now(),
+                    date: dateVal,
+                    mood: state.selectedMood,
+                    title: titleVal,
+                    content: contentVal,
+                    isSecret
+                });
+            }
+
+            window.saveDiaryToStorage();
+            const btn = document.getElementById('save-diary-btn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = 'Tersimpan! ✅';
+            btn.classList.replace('bg-blue-600', 'bg-emerald-500');
+            setTimeout(() => {
+                btn.innerHTML = orig;
+                btn.classList.replace('bg-emerald-500', 'bg-blue-600');
+                window.showDiaryList();
+            }, 400);
+        };
+
+        window.deleteDiary = function(id) {
+            if (confirm('Yakin hapus cerita diary ini?')) {
+                state.diary = state.diary.filter(d => d.id !== id);
+                window.saveDiaryToStorage();
+                window.renderDiary();
+            }
+        };
+
+        window.chatAboutDiary = function(id) {
+            const entry = state.diary.find(d => d.id === id);
+            if (!entry || entry.isSecret) return;
+            window.switchTab('chat');
+            const chatInput = document.getElementById('chat-input');
+            const prettyDate = formatDiaryDateId(entry.date);
+            chatInput.value = `Eh Zkydev, aku mau ngobrol soal diary-ku tanggal ${prettyDate} ("${entry.title}") nih!`;
+            chatInput.focus();
+        };
+
+        window.renderDiary = function() {
+            const listEl = document.getElementById('diary-list');
+            const filterDate = document.getElementById('diary-filter-date').value;
+            const clearBtn = document.getElementById('diary-clear-filter-btn');
+            clearBtn.classList.toggle('hidden', !filterDate);
+
+            let entries = state.diary.slice();
+            if (filterDate) {
+                entries = entries.filter(d => d.date === filterDate);
+            }
+            entries.sort((a, b) => {
+                if (a.date !== b.date) return b.date.localeCompare(a.date);
+                return b.id - a.id;
+            });
+
+            if (entries.length === 0) {
+                listEl.innerHTML = `<div class="flex flex-col items-center justify-center py-12 text-center px-4">
+                    <div class="text-4xl mb-3 opacity-25">📖</div>
+                    <p class="text-sm text-blue-300 italic font-medium">${filterDate ? 'Belum ada cerita di tanggal ini.' : 'Belum ada cerita harian, Pan! Yuk tulis ceritamu hari ini ✨'}</p>
+                </div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            entries.forEach(entry => {
+                const card = document.createElement('div');
+                card.className = `perf-card p-4 bg-white rounded-2xl border ${entry.isSecret ? 'border-red-200' : 'border-blue-100'} shadow-sm hover:shadow-md transition`;
+                const prettyDate = formatDiaryDateId(entry.date);
+                const snippet = entry.isSecret
+                    ? '<span class="italic text-red-400">•••••••••• (Cerita Dikunci)</span>'
+                    : escapeHtml(entry.content);
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2.5 py-1 rounded-full border border-blue-100">📅 ${escapeHtml(prettyDate)}</span>
+                            <span class="text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-1 rounded-full border border-amber-100">${escapeHtml(entry.mood || '😊 Senang')}</span>
+                        </div>
+                        <button type="button" onclick="window.deleteDiary(${entry.id})" aria-label="Hapus diary ${escapeHtml(entry.title)}" class="text-red-300 hover:text-red-500 p-1 transition-colors shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                        </button>
+                    </div>
+                    <button type="button" onclick="window.openDiaryEditor(${entry.id})" class="w-full text-left block">
+                        <h4 class="font-bold text-sm ${entry.isSecret ? 'text-red-900' : 'text-blue-900'} mb-1">${entry.isSecret ? '🔒 ' : ''}${escapeHtml(entry.title)}</h4>
+                        <p class="text-xs text-gray-600 line-clamp-3 leading-relaxed">${snippet}</p>
+                    </button>
+                    ${!entry.isSecret ? `
+                        <div class="mt-3 pt-2.5 border-t border-blue-50 flex justify-between items-center">
+                            <button type="button" onclick="window.openDiaryEditor(${entry.id})" class="text-[11px] font-bold text-blue-500 hover:text-blue-700">✏️ Edit</button>
+                            <button type="button" onclick="window.chatAboutDiary(${entry.id})" class="text-[11px] font-bold bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-xl transition">💬 Ngobrolin ini sama Zkydev</button>
+                        </div>
+                    ` : ''}
+                `;
+                listEl.appendChild(card);
+            });
+        };
+
+        function buildDiaryContextForAI(limit = 8) {
+            const publicEntries = state.diary
+                .filter(e => !e.isSecret && (e.content.trim() || e.title.trim()))
+                .slice()
+                .sort((a, b) => {
+                    if (a.date !== b.date) return b.date.localeCompare(a.date);
+                    return b.id - a.id;
+                })
+                .slice(0, limit);
+
+            if (publicEntries.length === 0) {
+                return '- (Belum ada cerita diary yang ditulis Pandu)';
+            }
+
+            return publicEntries.map(e => {
+                const snippet = e.content.trim().slice(0, 320);
+                return `- [${formatDiaryDateId(e.date)} | Mood: ${e.mood || '😊'}] "${e.title || 'Cerita Harian'}": ${snippet}`;
+            }).join('\n');
+        }
+
+        /* ==================== FITUR TUGAS & WISHLIST ==================== */
+        window.addItem = function() {
+            const input = document.getElementById('item-input');
+            const dateInput = document.getElementById('date-input');
+            if (!input.value.trim()) return;
+            state.items.push({
+                id: Date.now(),
+                text: input.value.trim(),
+                date: state.activeTab === 'tasks' ? dateInput.value : '',
+                completed: false,
+                isPinned: false,
+                type: state.activeTab
+            });
+            input.value = '';
+            dateInput.value = '';
+            window.save();
+            window.render();
+        };
+
+        window.getDeadlineLabel = function(date) {
+            if (!date) return null;
+            const diff = Math.ceil((new Date(date).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 86400000);
+            if (diff === 0) return { text: 'HARI INI 🔥', class: 'bg-red-500 text-white' };
+            if (diff === 1) return { text: 'BESOK ⚠️', class: 'bg-orange-500 text-white' };
+            if (diff < 0) return { text: 'TERLEWAT 💀', class: 'bg-gray-400 text-white opacity-70' };
+            if (diff < 7) return { text: `${diff} HARI LAGI ⏳`, class: 'bg-blue-500 text-white' };
+            return { text: `${diff} HARI LAGI 📅`, class: 'bg-blue-100 text-blue-600' };
+        };
+
+        window.toggleDetail = function(id) {
+            state.openDetailId = state.openDetailId === id ? null : id;
+            window.render();
+        };
+
+        window.togglePin = function(id) {
+            state.items = state.items.map(i => i.id === id ? { ...i, isPinned: !i.isPinned } : i);
+            window.save();
+            window.render();
+        };
+
+        window.openEditModal = function(id) {
+            const item = state.items.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('edit-text-input').value = item.text;
+            document.getElementById('edit-date-input').value = item.date || '';
+            document.getElementById('edit-id-input').value = item.id;
+            document.getElementById('edit-date-input').style.display = item.type === 'tasks' ? 'block' : 'none';
+            document.getElementById('edit-modal').classList.remove('hidden');
+        };
+
+        window.closeEditModal = function() { document.getElementById('edit-modal').classList.add('hidden'); };
+
+        window.saveEdit = function() {
+            const id = parseInt(document.getElementById('edit-id-input').value, 10);
+            const newText = document.getElementById('edit-text-input').value.trim();
+            const newDate = document.getElementById('edit-date-input').value;
+            if (!newText) { window.showToast('Tugas tidak boleh kosong!', true); return; }
+            state.items = state.items.map(i => i.id === id ? { ...i, text: newText, date: i.type === 'tasks' ? newDate : '' } : i);
+            window.save();
+            window.closeEditModal();
+            window.render();
+        };
+
+        window.fireConfetti = function() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 75, spread: 65, origin: { y: 0.65 }, disableForReducedMotion: true, colors: ['#3b82f6', '#fbbf24', '#ef4444', '#10b981'] });
+            }
+        };
+
+        window.render = function() {
+            const container = document.getElementById('list-container');
+            container.innerHTML = '';
+            let filtered = state.items.filter(i => i.type === state.activeTab);
+            if (filtered.length === 0) {
+                const emptyMsg = state.activeTab === 'tasks'
+                    ? 'Wah, list kamu masih kosong, Pan! Mau nambahin task baru? 🚀'
+                    : 'Wishlist kamu masih kosong... Tulis mimpimu di sini! 💫';
+                container.innerHTML = `<div class="flex flex-col items-center justify-center py-12 text-center px-4"><div class="text-4xl mb-3 opacity-25">📂</div><p class="text-sm text-blue-300 italic font-medium">${emptyMsg}</p></div>`;
+                return;
+            }
+            filtered.sort((a, b) => {
+                if (a.isPinned && !b.isPinned) return -1;
+                if (!a.isPinned && b.isPinned) return 1;
+                if (a.completed && !b.completed) return 1;
+                if (!a.completed && b.completed) return -1;
+                if (!a.completed && !b.completed) {
+                    if (a.date && b.date) return new Date(a.date) - new Date(b.date);
+                    if (a.date) return -1;
+                    if (b.date) return 1;
+                }
+                return 0;
+            });
+            filtered.forEach(item => {
+                const dl = window.getDeadlineLabel(item.date);
+                const isOpen = state.openDetailId === item.id;
+                const div = document.createElement('div');
+                div.className = `perf-card p-4 rounded-2xl bg-white border shadow-sm transition-colors ${item.completed ? 'opacity-60 border-blue-50' : (item.isPinned ? 'border-amber-300 ring-2 ring-amber-50' : 'border-blue-100 hover:border-blue-300')}`;
+                const safeText = escapeHtml(item.text);
+                const formattedDate = item.date
+                    ? new Date(item.date).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+                    : '';
+                div.innerHTML = `
+                    <div class="flex items-center gap-3 w-full">
+                        <button type="button" onclick="window.toggleItem(${item.id})" aria-label="${item.completed ? 'Tandai belum selesai' : 'Selesaikan'} ${safeText}" class="w-6 h-6 rounded-md border-2 ${item.completed ? 'bg-blue-500 border-blue-500' : 'border-blue-200 hover:border-blue-400'} flex items-center justify-center transition-colors shrink-0">
+                            ${item.completed ? '<svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                        </button>
+                        <button type="button" onclick="window.toggleDetail(${item.id})" aria-expanded="${isOpen}" class="flex-1 flex items-center justify-between gap-2 text-left overflow-hidden">
+                            <div class="flex-1 overflow-hidden">
+                                <div class="flex items-center gap-1.5">
+                                    ${item.isPinned ? '<span class="text-amber-500 text-xs shrink-0">📌</span>' : ''}
+                                    <p class="text-sm font-semibold truncate ${item.completed ? 'line-through text-blue-300' : 'text-blue-900'}">${safeText}</p>
+                                </div>
+                                ${!item.completed && dl ? `<div class="flex items-center gap-2 mt-1"><span class="deadline-badge ${dl.class}">${dl.text}</span></div>` : ''}
+                            </div>
+                            <span class="shrink-0 text-gray-300 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                            </span>
+                        </button>
+                    </div>
+                    <div class="detail-grid ${isOpen ? 'open' : ''}">
+                        <div class="detail-grid-inner">
+                            <div class="pt-3 border-t border-gray-100">
+                                <p class="text-sm text-gray-700 leading-relaxed mb-4 p-3 bg-gray-50 rounded-xl break-words">${safeText}</p>
+                                ${formattedDate ? `<p class="text-[10px] text-blue-500 font-bold uppercase tracking-wider mb-3 px-1">Tenggat Waktu: ${formattedDate}</p>` : ''}
+                                <div class="flex gap-2 justify-end">
+                                    <button type="button" onclick="window.togglePin(${item.id})" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded-lg text-xs font-bold transition flex items-center gap-1 border border-amber-200">${item.isPinned ? 'Unpin' : '📌 Pin'}</button>
+                                    <button type="button" onclick="window.openEditModal(${item.id})" class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg text-xs font-bold transition flex items-center gap-1 border border-blue-200">✏️ Edit</button>
+                                    <button type="button" onclick="window.deleteItem(${item.id})" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg text-xs font-bold transition flex items-center gap-1 border border-red-200">🗑️ Hapus</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                container.appendChild(div);
+            });
+        };
+
+        window.toggleItem = function(id) {
+            state.items = state.items.map(i => {
+                if (i.id === id) {
+                    const isNowCompleted = !i.completed;
+                    if (isNowCompleted) window.fireConfetti();
+                    return { ...i, completed: isNowCompleted };
+                }
+                return i;
+            });
+            window.save();
+            window.render();
+        };
+
+        window.deleteItem = function(id) {
+            if (confirm('Yakin mau hapus tugas ini?')) {
+                state.items = state.items.filter(i => i.id !== id);
+                state.openDetailId = null;
+                window.save();
+                window.render();
+            }
+        };
+
+        window.save = function() { localStorage.setItem('pandu_items', JSON.stringify(state.items)); };
+
+        window.shareTasksToWA = function() {
+            const allTasks = state.items.filter(i => i.type === 'tasks');
+            if (allTasks.length === 0) { window.showToast("Wah, nggak ada tugas yang perlu dilaporin nih! 🎉"); return; }
+
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+
+            let activeList = []; let doneList = []; let overdueList = [];
+
+            allTasks.forEach(item => {
+                let diffDays = null;
+                let formattedDate = 'Tidak ada tanggal';
+                if (item.date) {
+                    const targetDate = new Date(item.date);
+                    targetDate.setHours(0,0,0,0);
+                    const today = new Date();
+                    today.setHours(0,0,0,0);
+                    diffDays = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
+                    formattedDate = targetDate.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                }
+                const taskData = { text: item.text, diffDays, formattedDate, hasDate: !!item.date, isPinned: item.isPinned };
+                if (item.completed) doneList.push(taskData);
+                else if (item.date && diffDays < 0) overdueList.push(taskData);
+                else activeList.push(taskData);
+            });
+
+            const sort = (a, b) => {
+                if (a.hasDate && b.hasDate) return a.diffDays - b.diffDays;
+                if (a.hasDate) return -1;
+                if (b.hasDate) return 1;
+                return 0;
+            };
+            activeList.sort(sort); overdueList.sort(sort); doneList.sort(sort);
+
+            let message = `*LAPORAN TUGAS* 💻⚡\n`;
+            message += `📅 ${dateStr}, Pukul ${timeStr}\n`;
+            message += `📊 Status: ${doneList.length} Selesai, ${activeList.length} Aktif, ${overdueList.length} Terlewat\n`;
+            message += '========================\n\n';
+
+            if (activeList.length > 0) {
+                message += `📝 *TUGAS AKTIF:*\n`;
+                activeList.forEach((t, i) => {
+                    let info = '⚪ Belum ada tenggat waktu';
+                    if (t.hasDate) {
+                        if (t.diffDays === 0) info = `🔥 DEADLINE HARI INI! (${t.formattedDate})`;
+                        else if (t.diffDays === 1) info = `⚠️ Deadline BESOK (${t.formattedDate})`;
+                        else info = `⏳ Sisa ${t.diffDays} hari lagi (${t.formattedDate})`;
+                    }
+                    const pinMark = t.isPinned ? '📌 ' : '';
+                    message += `*${i + 1}. ${pinMark}${t.text}*\n   👉 ${info}\n\n`;
+                });
+            }
+            if (overdueList.length > 0) {
+                message += `💀 *TERLEWAT (Belum Dikerjakan):*\n`;
+                overdueList.forEach((t, i) => {
+                    const pinMark = t.isPinned ? '📌 ' : '';
+                    message += `*${i + 1}. ${pinMark}${t.text}*\n   👉 💀 TERLEWAT ${Math.abs(t.diffDays)} hari (${t.formattedDate})\n\n`;
+                });
+            }
+            if (doneList.length > 0) {
+                message += `✅ *SELESAI:*\n`;
+                doneList.forEach((t, i) => {
+                    const dateText = t.hasDate ? ` (${t.formattedDate})` : '';
+                    message += `*${i + 1}. ~${t.text}~*\n   👉 ✅ Selesai${dateText}\n\n`;
+                });
+            }
+            message += '========================\nSemangat ngerjainnya!! Jangan lupa istirahat. 🚀';
+            window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        };
+
+        /* ==================== ANTI-SPAM DEDUPLIKASI TUGAS ==================== */
+        function normalizeForComparison(text) {
+            return String(text || '')
+                .toLowerCase()
+                .replace(/\*\*|\*|_|`/g, '')
+                .replace(/[\u{10000}-\u{10FFFF}]/gu, '')
+                .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function stemIndoToken(word) {
+            return word.length > 6 ? word.replace(/^(?:meng|meny|mem|men|me|ber|ter|pe|di)/, '') : word;
+        }
+
+        function tokenize(norm) {
+            const stopWords = new Set(['dan', 'atau', 'yang', 'untuk', 'di', 'ke', 'dari', 'buat', 'hari', 'ini', 'harian', 'tugas', 'sambil']);
+            const tokens = norm.split(' ').filter(w => w.length > 1 && !stopWords.has(w)).map(stemIndoToken);
+            return new Set(tokens.length > 0 ? tokens : norm.split(' ').filter(Boolean));
+        }
+
+        function isTooSimilar(aNorm, bNorm) {
+            if (!aNorm || !bNorm) return true;
+            if (aNorm === bNorm) return true;
+            if (aNorm.length >= 6 && bNorm.length >= 6 && (aNorm.includes(bNorm) || bNorm.includes(aNorm))) return true;
+            const setA = tokenize(aNorm);
+            const setB = tokenize(bNorm);
+            if (setA.size === 0 || setB.size === 0) return false;
+            let intersection = 0;
+            for (const token of setA) {
+                if (setB.has(token)) intersection++;
+            }
+            const union = setA.size + setB.size - intersection;
+            const minSize = Math.min(setA.size, setB.size);
+            const jaccard = union > 0 ? intersection / union : 0;
+            const overlap = minSize >= 3 ? intersection / minSize : 0;
+            return jaccard >= 0.65 || overlap >= 0.8;
+        }
+
+        function deduplicateAutoTasks(candidates, maxBatch = 5) {
+            const existingNorms = state.items
+                .filter(i => i.type === 'tasks' && !i.completed)
+                .map(i => normalizeForComparison(i.text));
+
+            const accepted = [];
+            const acceptedNorms = [];
+            let skippedCount = 0;
+
+            for (const cand of candidates) {
+                if (!cand || typeof cand.task !== 'string') continue;
+                const cleaned = cand.task.trim();
+                if (!cleaned) continue;
+                const norm = normalizeForComparison(cleaned);
+                const dupExisting = existingNorms.some(ex => isTooSimilar(norm, ex));
+                const dupBatch = acceptedNorms.some(ac => isTooSimilar(norm, ac));
+                if (dupExisting || dupBatch || accepted.length >= maxBatch) {
+                    skippedCount++;
+                    continue;
+                }
+                accepted.push({
+                    task: cleaned,
+                    date: typeof cand.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(cand.date.trim()) ? cand.date.trim() : ''
+                });
+                acceptedNorms.push(norm);
+            }
+            return { accepted, skippedCount };
+        }
+
+        /* ==================== GEMINI AI CHAT ==================== */
+        window.toggleVoice = function() {
+            state.isVoiceOn = !state.isVoiceOn;
+            document.getElementById('voice-toggle').innerHTML = state.isVoiceOn ? '🔊 ON' : '🔈 OFF';
+            if (!state.isVoiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        };
+
+        window.speakText = function(htmlText) {
+            if ('speechSynthesis' in window) {
+                const cleanText = htmlText.replace(/<[^>]*>?/gm, '').replace(/[\u{10000}-\u{10FFFF}]/gu, '');
+                const utterance = new SpeechSynthesisUtterance(cleanText);
+                utterance.lang = 'id-ID';
+                utterance.rate = 1.05;
+                window.speechSynthesis.speak(utterance);
+            }
+        };
+
+        function extractResponseText(data) {
+            const parts = data?.candidates?.[0]?.content?.parts;
+            if (Array.isArray(parts)) {
+                const text = parts.map(p => p?.text || '').join('').trim();
+                if (text) return text;
+            }
+            const reason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason;
+            throw new Error(reason ? `Respons AI kosong (${reason}).` : 'Respons AI kosong dari server.');
+        }
+
+        function isDailyQuotaMessage(msg) {
+            return /per day|free_tier|daily|limit:\s*0|limit:\s*20/i.test(String(msg || ''));
+        }
+
+        function buildGeminiPayload(contentsOrPrompt, systemInstruction, modelName, includeThinking = true) {
+            const contents = Array.isArray(contentsOrPrompt)
+                ? contentsOrPrompt
+                : [{ role: 'user', parts: [{ text: String(contentsOrPrompt) }] }];
+            const payload = { contents };
+            if (systemInstruction) payload.systemInstruction = { parts: [{ text: systemInstruction }] };
+            if (includeThinking) {
+                payload.generationConfig = {
+                    thinkingConfig: { thinkingLevel: modelName === 'gemini-3.1-flash-lite' ? 'MINIMAL' : 'LOW' }
+                };
+            }
+            return payload;
+        }
+
+        async function fetchWithTimeout(url, options, timeoutMs = 18000) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: ctrl.signal });
+            } catch (err) {
+                if (err && err.name === 'AbortError') {
+                    throw new Error('Koneksi ke server Gemini terlalu lama (>18 detik). Silakan coba kirim lagi.');
+                }
+                throw err;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function runGeminiRequest(contentsOrPrompt, systemInstruction = null, onChunk = null) {
+            const key = (state.apiKey || '').trim();
+            if (!key) throw new Error('API Key belum diisi. Buka ikon Pengaturan ⚙️ lalu masukkan API Key Gemini.');
+
+            const pref = state.modelPref || GEMINI_MODEL;
+            const candidates = pref === GEMINI_MODEL
+                ? [GEMINI_MODEL]
+                : pref === GEMINI_FALLBACK_MODEL
+                    ? [GEMINI_FALLBACK_MODEL]
+                    : liteTemporarilyUnavailable
+                        ? [GEMINI_FALLBACK_MODEL]
+                        : [GEMINI_MODEL, GEMINI_FALLBACK_MODEL];
+
+            let lastStatus = 500;
+            let lastErrMsg = 'Gagal menghubungi server Gemini.';
+
+            for (let mIdx = 0; mIdx < candidates.length; mIdx++) {
+                const modelName = candidates[mIdx];
+                const useStream = typeof onChunk === 'function';
+                const endpoint = useStream ? 'streamGenerateContent?alt=sse&' : 'generateContent?';
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:${endpoint}key=${encodeURIComponent(key)}`;
+                let attempt = 0;
+                let includeThinking = true;
+
+                while (true) {
+                    const payload = buildGeminiPayload(contentsOrPrompt, systemInstruction, modelName, includeThinking);
+                    const response = await fetchWithTimeout(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    }, 18000);
+
+                    if (response.ok) {
+                        if (useStream && response.body && typeof response.body.getReader === 'function') {
+                            const reader = response.body.getReader();
+                            const decoder = new TextDecoder();
+                            let buffer = '';
+                            let fullText = '';
+
+                            while (true) {
+                                const { value, done } = await reader.read();
+                                if (done) break;
+                                buffer += decoder.decode(value, { stream: true });
+                                const lines = buffer.split('\n');
+                                buffer = lines.pop() || '';
+                                for (const rawLine of lines) {
+                                    const line = rawLine.trim();
+                                    if (!line.startsWith('data:')) continue;
+                                    const jsonPart = line.slice(5).trim();
+                                    if (!jsonPart || jsonPart === '[DONE]') continue;
+                                    try {
+                                        const parsed = JSON.parse(jsonPart);
+                                        const parts = parsed?.candidates?.[0]?.content?.parts;
+                                        if (Array.isArray(parts)) {
+                                            const delta = parts.map(p => p?.text || '').join('');
+                                            if (delta) {
+                                                fullText += delta;
+                                                onChunk(fullText);
+                                            }
+                                        }
+                                    } catch (e) {}
+                                }
+                            }
+                            if (fullText.trim()) return fullText.trim();
+                            throw new Error('Respons AI kosong dari server.');
+                        } else {
+                            const data = await response.json();
+                            const text = extractResponseText(data);
+                            if (useStream) onChunk(text);
+                            return text;
+                        }
+                    }
+
+                    const errData = await response.json().catch(() => null);
+                    const errMsg = errData?.error?.message || `HTTP ${response.status} ${response.statusText}`;
+                    lastStatus = response.status;
+                    lastErrMsg = errMsg;
+
+                    if (response.status === 400 && includeThinking && /thinking/i.test(errMsg)) {
+                        includeThinking = false;
+                        continue;
+                    }
+                    const dailyLimit = response.status === 429 && isDailyQuotaMessage(errMsg);
+                    if (dailyLimit && modelName === GEMINI_MODEL) liteTemporarilyUnavailable = true;
+
+                    const canRetrySameModel = !dailyLimit && (response.status === 503 || response.status === 429) && attempt < 1;
+                    if (canRetrySameModel) {
+                        await new Promise(resolve => setTimeout(resolve, 750));
+                        attempt++;
+                        continue;
+                    }
+                    const canTryFallback = mIdx < candidates.length - 1 && (response.status === 429 || response.status === 503 || response.status === 404);
+                    if (canTryFallback) break;
+
+                    if (lastStatus === 503) throw new Error(`[503] Server model ${modelName} sedang padat sementara. Tunggu beberapa detik lalu coba lagi! Detail: ${lastErrMsg}`);
+                    if (lastStatus === 429) throw new Error(`[429] Kuota Free Tier habis. Detail: ${lastErrMsg}`);
+                    throw new Error(`[${lastStatus}] ${lastErrMsg}`);
+                }
+            }
+            throw new Error(`[${lastStatus}] ${lastErrMsg}`);
+        }
+
+        async function fetchGemini(contentsOrPrompt, systemInstruction = null) {
+            return runGeminiRequest(contentsOrPrompt, systemInstruction, null);
+        }
+
+        async function fetchGeminiStream(contentsOrPrompt, systemInstruction = null, onChunk = null) {
+            return runGeminiRequest(contentsOrPrompt, systemInstruction, onChunk);
+        }
+
+        window.requestDailySummary = async function() {
+            if (!state.apiKey) {
+                window.showToast('Masukkan API Key di Pengaturan ⚙️ dulu ya!', true);
+                window.toggleSettings();
+                return;
+            }
+            const msgBox = document.getElementById('chat-messages');
+            const loader = document.createElement('div');
+            loader.className = 'chat-bubble-bot p-4 italic text-blue-500 flex items-center gap-2';
+            loader.innerHTML = '<div class="loader rounded-full border-2 h-4 w-4"></div> Zkydev lagi merangkum harimu...';
+            msgBox.appendChild(loader);
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            const doneToday = state.items.filter(i => i.type === 'tasks' && i.completed).length;
+            const pendingTasks = state.items.filter(i => i.type === 'tasks' && !i.completed).map(i => i.text).join(', ');
+            const diaryCtx = buildDiaryContextForAI(5);
+
+            const sys = state.roastMode
+                ? 'Kamu adalah Zkydev Mode Galak 😈: tukang roasting sarkas yang PEDAS, KOCAK, dan NGGAK GAMPANG LULUH! Sindir habis-habisan tugas yang belum kelar dan isi diary Pandu dengan humor sarkas yang nyelekit bikin ngakak. DILARANG bersikap manis, luluh, atau memanjakan—cukup selipkan 1 kalimat dorongan singkat yang tajam di akhir sebagai sedikit motivasi. WAJIB pakai **tebal**, *miring*, dan emotikon sarkas ekspresif (🙄💀🤡🔥😈🫠). JANGAN spam atau mengulang tugas yang sama.'
+                : 'Kamu adalah Zkydev, sahabat Pandu yang ceria, lucu, hangat, dan suportif! Gunakan **tebal**, *miring*, dan emotikon ekspresif (😊✨🔥💡). Berikan rekap harian positif, singgung juga perasaan/cerita dari diary terbaru jika ada, dan kasih 2 langkah ringan yang unik.';
+            const promptText = `Buatkan Ringkasan Harian untuk Pandu.\nTugas selesai: ${doneToday}, Tugas belum selesai: ${pendingTasks || 'Semua beres!'}.\nDiary terbaru Pandu:\n${diaryCtx}`;
+
+            try {
+                const rawText = await fetchGemini(promptText, sys);
+                loader.remove();
+                const botHtml = formatChatHtml(rawText);
+                const botClass = state.roastMode
+                    ? 'chat-bubble-bot roast p-4 max-w-[85%] shadow-sm leading-relaxed'
+                    : 'chat-bubble-bot p-4 text-blue-800 max-w-[85%] shadow-sm leading-relaxed';
+                msgBox.innerHTML += `<div class="${botClass}"><strong>📊 Rekap Harian:</strong><br><br>${botHtml}</div>`;
+                if (state.isVoiceOn) window.speakText(botHtml);
+            } catch (e) {
+                loader.remove();
+                msgBox.innerHTML += `<div class="chat-bubble-bot p-4 text-red-600 border border-red-200 bg-red-50">Gagal terhubung: ${escapeHtml(e.message)}</div>`;
+            }
+            msgBox.scrollTop = msgBox.scrollHeight;
+        };
+
+        let isChatSending = false;
+
+        window.sendMessage = async function() {
+            if (isChatSending) return;
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            if (!state.apiKey) {
+                window.showToast('Isi API Key dulu di Pengaturan ⚙️ ya!', true);
+                window.toggleSettings();
+                return;
+            }
+
+            isChatSending = true;
+            const msgBox = document.getElementById('chat-messages');
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-bubble-user p-4 text-blue-900 self-end ml-auto max-w-[85%] shadow-sm font-medium break-words';
+            userDiv.textContent = text;
+            msgBox.appendChild(userDiv);
+            input.value = '';
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            const loader = document.createElement('div');
+            loader.className = 'chat-bubble-bot p-4 italic text-blue-500 flex items-center gap-2';
+            loader.innerHTML = `<div class="loader rounded-full border-2 h-4 w-4"></div> ${state.roastMode ? 'Zkydev lagi nyiapin omelan kreatif... 😈' : 'Zkydev lagi ngetik buat kamu...'}`;
+            msgBox.appendChild(loader);
+            msgBox.scrollTop = msgBox.scrollHeight;
+
+            const todayStr = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            const todayISO = getTodayISO();
+            const activeTasksList = state.items
+                .filter(i => i.type === 'tasks' && !i.completed)
+                .map(i => `- ${i.text}${i.date ? ` (deadline ${i.date})` : ''}`)
+                .slice(0, 15)
+                .join('\n');
+            const diaryContext = buildDiaryContextForAI(8);
+            const angle = ROAST_ANGLES[Math.floor(Math.random() * ROAST_ANGLES.length)];
+
+            const persona = state.roastMode
+                ? `Kamu adalah Zkydev dalam **Mode Galak (Roast) 😈** sebagai ${angle}.
+- BERSIKAPLAH BENAR-BENAR SARKAS, NYELEKIT, KOCAK, DAN TEGAS! Jangan cepat luluh, jangan bersikap baik-baik/lembut/memanjakan, dan jangan minta maaf.
+- Kalau Pandu ngeluh capek, males, atau ngasih alasan (termasuk soal tugas atau diary-nya), langsung sindir habis pakai humor sarkas yang pedas dan lucu—tapi tetap selipkan **1 kalimat motivasi singkat yang menohok** di akhir biar dia tetap kepacu bergerak.
+- WAJIB pakai variasi format **tebal** (**...**), *miring* (*...*), dan emotikon sarkas ekspresif (🙄, 💀, 🤡, 😤, 🔥, 🫠, 🤦‍♂️, 😏) biar terasa hidup dan ngakak.
+- JANGAN pernah ngasih daftar tugas harian yang itu-itu melulu atau spam tugas klise!`
+                : `Kamu adalah Zkydev, sahabat curhat terbaik Pandu yang asik, lucu, ceria, hangat, penuh empati, dan SELALU mendukung!
+- Dengarkan curhatan Pandu dengan tulus, validasi perasaannya kalau lagi capek/bingung, kasih dukungan positif pakai bahasa Indonesia santai akrab (aku-kamu).
+- Gunakan variasi format **tebal** (**...**) untuk penekanan penting, *miring* (*...*) untuk nada ekspresif/gumaman lucu, serta emotikon ekspresif yang hidup (😄, 🥹, 😂, 🔥, 💡, ✨, 🤗) — jawab ringkas, asik, dan natural (2-4 kalimat kecuali diminta detail).`;
+
+            const systemInstruction = `${persona}
+Hari ini: ${todayStr} (${todayISO}).
+
+Catatan Diary Harian Pandu (kamu mengetahui cerita bertanggal ini sehingga bisa nyambung saat diajak ngobrol):
+${diaryContext}
+
+Daftar tugas aktif Pandu saat ini (JANGAN diduplikasi):
+${activeTasksList || '- (Belum ada tugas aktif)'}
+
+ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
+1. HANYA tambahkan blok [AUTOTASK] jika Pandu meminta dibuatkan daftar tugas, jadwal, rencana aksi, atau tantangan harian. Jika Pandu hanya curhat, ngobrol biasa, membahas diary, atau minta di-roast tanpa minta tugas baru, JANGAN buat blok [AUTOTASK].
+2. Jika membuat [AUTOTASK], WAJIB buat tugas yang **unik, kreatif, spesifik, menarik, dan bervariasi** (ada micro-step atau target jelas) dan **DILARANG KERAS** mengulang tugas yang sudah ada di daftar aktif di atas atau membuat tugas klise berulang seperti "Kerjakan tugas", "Jangan malas", "Belajar".
+3. Maksimal 3 sampai 4 item per batch agar tidak spam. Format wajib di paling akhir pesan:
+[AUTOTASK]
+[
+  {"task": "Nama tugas spesifik & menarik", "date": "YYYY-MM-DD"}
+]
+[/AUTOTASK]`;
+
+            const contents = [
+                ...state.chatHistory.slice(-6),
+                { role: 'user', parts: [{ text }] }
+            ];
+
+            let botDiv = null;
+            let rafId = null;
+            let latestPreview = '';
+            const botClass = state.roastMode
+                ? 'chat-bubble-bot roast p-4 max-w-[85%] shadow-sm leading-relaxed break-words'
+                : 'chat-bubble-bot p-4 text-blue-800 max-w-[85%] shadow-sm leading-relaxed break-words';
+
+            try {
+                let rawReply = await fetchGeminiStream(contents, systemInstruction, (partial) => {
+                    if (!botDiv) {
+                        loader.remove();
+                        botDiv = document.createElement('div');
+                        botDiv.className = botClass;
+                        msgBox.appendChild(botDiv);
+                    }
+                    latestPreview = partial.replace(/\[AUTOTASK\][\s\S]*$/i, '').trim() || '...';
+                    if (rafId === null) {
+                        rafId = requestAnimationFrame(() => {
+                            rafId = null;
+                            if (botDiv) {
+                                botDiv.innerHTML = formatChatHtml(latestPreview);
+                                msgBox.scrollTop = msgBox.scrollHeight;
+                            }
+                        });
+                    }
+                });
+
+                if (rafId !== null) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                if (loader.parentNode) loader.remove();
+                if (!botDiv) {
+                    botDiv = document.createElement('div');
+                    botDiv.className = botClass;
+                    msgBox.appendChild(botDiv);
+                }
+
+                state.chatHistory.push({ role: 'user', parts: [{ text }] });
+                state.chatHistory.push({ role: 'model', parts: [{ text: rawReply }] });
+
+                const taskRegex = /\[AUTOTASK\]([\s\S]*?)\[\/AUTOTASK\]/i;
+                const match = rawReply.match(taskRegex);
+                let autoAddedBanner = '';
+
+                if (match) {
+                    try {
+                        let jsonBody = match[1].trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+                        const newTasks = JSON.parse(jsonBody);
+                        if (Array.isArray(newTasks) && newTasks.length > 0) {
+                            const { accepted, skippedCount } = deduplicateAutoTasks(newTasks, 5);
+                            if (accepted.length > 0) {
+                                accepted.forEach((t, idx) => {
+                                    state.items.push({
+                                        id: Date.now() + idx,
+                                        text: t.task,
+                                        date: t.date,
+                                        completed: false,
+                                        isPinned: false,
+                                        type: 'tasks'
+                                    });
+                                });
+                                window.save();
+                                if (state.activeTab === 'tasks') window.render();
+                                const dupNote = skippedCount > 0 ? ` (${skippedCount} duplikat dicegah)` : '';
+                                autoAddedBanner = `<br><br><span class="inline-block text-[10px] text-emerald-700 font-bold bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200">✨ ${accepted.length} tugas unik ditambahkan ke tab TUGAS!${dupNote}</span>`;
+                            }
+                        }
+                    } catch (err) {}
+                    rawReply = rawReply.replace(taskRegex, '').trim();
+                }
+
+                const botHtml = formatChatHtml(rawReply) + autoAddedBanner;
+                botDiv.innerHTML = botHtml;
+                if (state.isVoiceOn) window.speakText(botHtml);
+            } catch (e) {
+                if (rafId !== null) cancelAnimationFrame(rafId);
+                if (loader.parentNode) loader.remove();
+                if (botDiv && !botDiv.textContent.trim()) botDiv.remove();
+                const errDiv = document.createElement('div');
+                errDiv.className = 'chat-bubble-bot p-4 text-red-600 border border-red-200 bg-red-50 break-words';
+                errDiv.textContent = `Gagal terhubung: ${e.message}`;
+                msgBox.appendChild(errDiv);
+            } finally {
+                isChatSending = false;
+                msgBox.scrollTop = msgBox.scrollHeight;
+            }
+        };
+
+        window.resetChat = function() {
+            state.chatHistory = [];
+            document.getElementById('chat-messages').innerHTML = state.roastMode
+                ? `<div class="chat-bubble-bot roast p-4">Chat udah dibersihin tuh, <strong>Pandu</strong>. <em>Pura-pura lupa ya sama tugas yang belum kelar?</em> 🙄💀 Sini ngomong, jangan harap gue jadi kalem!</div>`
+                : `<div class="chat-bubble-bot p-4 text-blue-800">Oke <strong>Pan</strong>, chat sudah dibersihkan! <em>Siap dengerin cerita barumu lagi nih</em> 😊✨</div>`;
+        };
+
+        window.toggleRoastMode = function() {
+            state.roastMode = !state.roastMode;
+            localStorage.setItem('pandu_roast', state.roastMode);
+            window.updateProfileUI();
+            window.updateTabStyles();
+        };
+
+        window.toggleSettings = function() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.toggle('hidden');
+            if (!modal.classList.contains('hidden')) window.syncApiKeyInput();
+        };
+
+        window.saveApiKey = function() {
+            const input = document.getElementById('api-key-input');
+            const modelSel = document.getElementById('model-pref-select');
+            const key = (input ? input.value : '').trim();
+            const pref = modelSel ? modelSel.value : GEMINI_MODEL;
+            if (key !== state.apiKey) liteTemporarilyUnavailable = false;
+            state.apiKey = key;
+            state.modelPref = pref;
+            localStorage.setItem('pandu_api_key', key);
+            localStorage.setItem('pandu_model_pref', pref);
+            window.syncApiKeyInput();
+            document.getElementById('settings-modal').classList.add('hidden');
+            window.showToast(key ? '✅ Pengaturan & API Key tersimpan!' : 'Pengaturan tersimpan (API Key kosong).');
+        };
+
+        window.closeMotivation = function() { document.getElementById('motivation-modal').classList.add('hidden'); };
+
+        window.showMotivation = async function() {
+            const modal = document.getElementById('motivation-modal');
+            const textEl = document.getElementById('motivation-text');
+            const authorEl = document.getElementById('motivation-author');
+            modal.classList.remove('hidden');
+            textEl.innerHTML = '<div class="loader rounded-full border-2 h-6 w-6 border-t-yellow-500 mx-auto"></div>';
+            authorEl.innerText = '';
+            const fallbacks = [
+                { q: '**Maka sesungguhnya bersama kesulitan ada kemudahan.** ✨', a: 'QS. Al-Insyirah: 5' },
+                { q: '*Talk is cheap.* **Show me the code.** 💻🔥', a: 'Linus Torvalds' },
+                { q: 'Langkah kecil hari ini tetap lebih baik daripada **rencana sempurna** yang cuma dipikirin. 🚀', a: 'Zkydev' }
+            ];
+            if (state.apiKey) {
+                try {
+                    const reply = await fetchGemini('Berikan 1 kutipan motivasi hangat, lucu atau menyemangati dalam Bahasa Indonesia (dari tokoh Islam/IT/Pemikir). Boleh pakai **bold**, *miring*, dan 1 emotikon ekspresif. Format persis: Kutipan | Tokoh');
+                    const result = reply.split('|');
+                    textEl.innerHTML = formatChatHtml(result[0].trim());
+                    authorEl.innerText = result[1] ? result[1].trim() : 'Zkydev AI';
+                    return;
+                } catch (e) {}
+            }
+            const rand = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+            textEl.innerHTML = state.apiKey
+                ? formatChatHtml(rand.q)
+                : `${formatChatHtml(rand.q)}<br><br><span class="text-[10px] text-red-400 font-normal italic mt-2 block">(Isi API Key di Settings ⚙️ untuk kutipan AI terbaru!)</span>`;
+            authorEl.innerText = rand.a;
+        };
+
+        window.exportTasksCode = function() {
+            const exportData = { tasks: state.items.filter(i => i.type === 'tasks'), diary: state.diary };
+            if (exportData.tasks.length === 0 && exportData.diary.length === 0) {
+                window.showToast('Wah, belum ada data yang bisa disalin nih!', true);
+                return;
+            }
+            const jsonString = JSON.stringify(exportData);
+            const bytes = new TextEncoder().encode(jsonString);
+            let binary = '';
+            for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+            const secretCode = btoa(binary);
+
+            const copyFallback = (text) => {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    window.showToast('✅ Kode Data berhasil disalin!');
+                } catch (err) {
+                    window.showToast('Gagal menyalin otomatis.', true);
+                }
+                document.body.removeChild(textArea);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(secretCode)
+                    .then(() => window.showToast('✅ Kode Data berhasil disalin!'))
+                    .catch(() => copyFallback(secretCode));
+            } else {
+                copyFallback(secretCode);
+            }
+        };
+
+        window.importTasksCode = function() {
+            const code = document.getElementById('import-code-input').value.trim();
+            if (!code) return window.showToast('Tempel kode dulu!', true);
+            try {
+                const binary = atob(code);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                let decoded = new TextDecoder().decode(bytes);
+                if (decoded.startsWith('%7B') || decoded.startsWith('%5B')) decoded = decodeURIComponent(decoded);
+                const data = JSON.parse(decoded);
+                if (confirm('Timpa data Tugas & Diary lama?')) {
+                    state.items = state.items.filter(i => i.type !== 'tasks').concat(Array.isArray(data) ? data : data.tasks || []);
+                    if (Array.isArray(data.diary)) state.diary = data.diary;
+                    window.save();
+                    window.saveDiaryToStorage();
+                    window.location.reload();
+                }
+            } catch (e) {
+                window.showToast('Kode salah atau rusak!', true);
+            }
+        };
+
+        window.onload = () => {
+            window.calculateAge();
+            window.calculateYearProgress();
+            window.updateProfileUI();
+            window.switchTab('tasks');
+        };
+    </script>
+</body>
+</html>
