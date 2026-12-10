@@ -258,25 +258,56 @@
 
                 <!-- ZKYDEV CHAT -->
                 <div id="chat-container" class="hidden flex-1 flex flex-col overflow-hidden">
-                    <div class="flex flex-wrap justify-between items-center mb-2 px-1 gap-1.5">
-                        <span class="text-[10px] font-bold text-blue-500 tracking-wider sm:tracking-widest uppercase" id="bot-status-title">Zkydev · Teman Curhat &amp; Tugas</span>
-                        <div class="flex gap-1.5 shrink-0">
-                            <button type="button" onclick="window.requestDailySummary()" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-700 transition-colors flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-lg">📊 SUMMARY</button>
-                            <button type="button" onclick="window.toggleVoice()" id="voice-toggle" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 transition-colors flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-lg">🔈 OFF</button>
-                            <button type="button" onclick="window.resetChat()" class="text-[10px] font-bold text-red-400 hover:text-red-600 transition-colors flex items-center gap-1 px-1">CLEAR</button>
+                    <!-- Active Chat Room View -->
+                    <div id="chat-room-view" class="flex-1 flex flex-col overflow-hidden">
+                        <div class="flex items-center justify-between gap-2 mb-2 px-1">
+                            <button type="button" onclick="window.openChatHistoryView()" id="chat-room-switcher-btn" class="flex-1 min-w-0 inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 px-3 py-1.5 rounded-xl text-[11px] font-bold transition text-left" title="Buka Riwayat & Telusuri Chat">
+                                <span class="shrink-0">🗂️</span>
+                                <span id="active-room-title-label" class="truncate flex-1">Obrolan Baru</span>
+                                <span id="chat-room-count-badge" class="text-[9.5px] bg-white text-blue-600 px-1.5 py-0.5 rounded-full border border-blue-100 shrink-0">1</span>
+                                <span class="text-blue-400 text-[10px] shrink-0">▾</span>
+                            </button>
+                            <button type="button" onclick="window.createNewChatRoom()" class="text-[11px] font-bold text-blue-600 hover:text-blue-800 bg-white border border-blue-200 hover:bg-blue-50 px-3 py-1.5 rounded-xl transition shrink-0" title="Buat Room Chat Baru">➕ Baru</button>
+                        </div>
+                        <div class="flex flex-wrap justify-between items-center mb-2 px-1 gap-1.5">
+                            <span class="text-[10px] font-bold text-blue-500 tracking-wider sm:tracking-widest uppercase" id="bot-status-title">Zkydev · Teman Curhat &amp; Tugas</span>
+                            <div class="flex gap-1.5 shrink-0">
+                                <button type="button" onclick="window.requestDailySummary()" class="text-[10px] font-bold text-indigo-500 hover:text-indigo-700 transition-colors flex items-center gap-1 bg-indigo-50 px-2 py-1 rounded-lg">📊 SUMMARY</button>
+                                <button type="button" onclick="window.toggleVoice()" id="voice-toggle" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 transition-colors flex items-center gap-1 bg-blue-50 px-2 py-1 rounded-lg">🔈 OFF</button>
+                                <button type="button" onclick="window.resetChat()" class="text-[10px] font-bold text-red-400 hover:text-red-600 transition-colors flex items-center gap-1 px-1">CLEAR</button>
+                            </div>
+                        </div>
+                        <div id="chat-messages" class="flex-1 overflow-y-auto custom-scrollbar space-y-3.5 mb-3 pr-1 text-sm min-h-[210px] sm:min-h-[260px] max-h-[380px] sm:max-h-[420px]">
+                            <div class="chat-bubble-bot p-4 text-blue-800 leading-relaxed" id="welcome-bot-msg">
+                                Halo <strong>Pandu</strong>! Aku Zkydev, teman curhat sekaligus <em>partner produktivitasmu</em> 😊✨ Ada cerita seru di <strong>Diary</strong> hari ini, lagi capek kuliah, atau butuh ide tugas harian yang <strong>seru &amp; nggak monoton</strong>? Cerita aja di sini, aku selalu siap dengerin! 🥹💡<br><br>
+                                <em class="text-xs">Tips: Aku bisa baca diary harianmu yang nggak dikunci lho, jadi kita bisa langsung ngobrolin ceritamu!</em>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 p-2 bg-blue-50 rounded-2xl border border-blue-100">
+                            <input type="text" id="chat-input" onkeypress="if(event.key==='Enter') window.sendMessage()" placeholder="Cerita apa hari ini atau ketik pesan..." aria-label="Tulis pesan untuk Zkydev" class="flex-1 min-w-0 px-4 py-2 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-300 outline-none text-sm text-blue-800">
+                            <button type="button" onclick="window.sendMessage()" class="bg-blue-600 text-white p-2.5 rounded-xl hover:bg-blue-700 active:scale-95 transition shrink-0" aria-label="Kirim pesan">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+                            </button>
                         </div>
                     </div>
-                    <div id="chat-messages" class="flex-1 overflow-y-auto custom-scrollbar space-y-3.5 mb-3 pr-1 text-sm min-h-[210px] sm:min-h-[260px] max-h-[380px] sm:max-h-[420px]">
-                        <div class="chat-bubble-bot p-4 text-blue-800 leading-relaxed" id="welcome-bot-msg">
-                            Halo <strong>Pandu</strong>! Aku Zkydev, teman curhat sekaligus <em>partner produktivitasmu</em> 😊✨ Ada cerita seru di <strong>Diary</strong> hari ini, lagi capek kuliah, atau butuh ide tugas harian yang <strong>seru &amp; nggak monoton</strong>? Cerita aja di sini, aku selalu siap dengerin! 🥹💡<br><br>
-                            <em class="text-xs">Tips: Aku bisa baca diary harianmu yang nggak dikunci lho, jadi kita bisa langsung ngobrolin ceritamu!</em>
+
+                    <!-- Room History & Search View -->
+                    <div id="chat-history-view" class="hidden flex-1 flex flex-col overflow-hidden bg-white rounded-2xl border border-blue-100 shadow-sm min-h-[340px]">
+                        <div class="flex items-center justify-between gap-2 px-4 py-3 bg-blue-50/70 border-b border-blue-100">
+                            <button type="button" onclick="window.closeChatHistoryView()" class="text-blue-600 font-bold text-xs hover:text-blue-800 transition">← Kembali</button>
+                            <span class="text-xs font-bold text-blue-900">🗂️ Riwayat Chat</span>
+                            <button type="button" onclick="window.createNewChatRoom()" class="bg-blue-600 text-white px-3 py-1.5 rounded-xl text-[11px] font-bold hover:bg-blue-700 active:scale-95 transition">+ Chat Baru</button>
                         </div>
-                    </div>
-                    <div class="flex gap-2 p-2 bg-blue-50 rounded-2xl border border-blue-100">
-                        <input type="text" id="chat-input" onkeypress="if(event.key==='Enter') window.sendMessage()" placeholder="Cerita apa hari ini atau ketik pesan..." aria-label="Tulis pesan untuk Zkydev" class="flex-1 min-w-0 px-4 py-2 bg-white rounded-xl border-none focus:ring-2 focus:ring-blue-300 outline-none text-sm text-blue-800">
-                        <button type="button" onclick="window.sendMessage()" class="bg-blue-600 text-white p-2.5 rounded-xl hover:bg-blue-700 active:scale-95 transition shrink-0" aria-label="Kirim pesan">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
-                        </button>
+                        <div class="p-3 border-b border-blue-50">
+                            <div class="relative flex items-center">
+                                <input type="text" id="chat-search-input" oninput="window.renderChatRoomsList()" placeholder="🔍 Telusuri judul atau isi obrolan..." aria-label="Telusuri riwayat chat" class="w-full px-3.5 py-2 bg-blue-50/60 rounded-xl border border-blue-100 focus:ring-2 focus:ring-blue-300 outline-none text-xs text-blue-900 placeholder-blue-300 pr-14">
+                                <button type="button" id="chat-search-clear" onclick="document.getElementById('chat-search-input').value='';window.renderChatRoomsList()" class="hidden absolute right-2 text-[10px] font-bold text-blue-500 hover:text-blue-700 px-1.5 py-0.5 bg-white rounded-lg border border-blue-100">Reset</button>
+                            </div>
+                        </div>
+                        <div id="chat-rooms-list" class="flex-1 overflow-y-auto custom-scrollbar p-3 space-y-2.5 max-h-[340px]"></div>
+                        <div class="px-3 py-2 bg-blue-50/40 border-t border-blue-50 text-[10px] text-blue-400 text-center font-medium">
+                            Chat otomatis tersimpan permanen di perangkat · Maks 30 room
+                        </div>
                     </div>
                 </div>
             </div>
@@ -334,7 +365,7 @@
 
                 <div class="border-t border-blue-100 pt-4 mb-5">
                     <p class="text-xs font-bold text-blue-800 mb-1">Transfer Data Aplikasi</p>
-                    <p class="text-[9px] text-blue-400 mb-3">Pindahkan data Tugas &amp; Diary antar HP.</p>
+                    <p class="text-[9px] text-blue-400 mb-3">Pindahkan data Tugas, Diary &amp; Riwayat Chat antar HP.</p>
                     <button type="button" onclick="window.exportTasksCode()" class="w-full mb-3 py-2.5 bg-emerald-50 text-emerald-600 rounded-lg text-[11px] font-bold hover:bg-emerald-100 transition-colors border border-emerald-200 shadow-sm flex items-center justify-center gap-2">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg> 1. Salin Kode Data Saya
                     </button>
@@ -565,6 +596,75 @@
             return [];
         }
 
+        const MAX_CHAT_ROOMS = 30;
+        const MAX_MESSAGES_PER_ROOM = 80;
+
+        function createDefaultChatRoom(title = 'Obrolan Baru') {
+            const now = Date.now();
+            return {
+                id: `room_${now}_${Math.random().toString(36).slice(2, 7)}`,
+                title,
+                createdAt: now,
+                updatedAt: now,
+                messages: []
+            };
+        }
+
+        function generateRoomTitle(firstMessageText, maxLength = 36) {
+            const cleaned = String(firstMessageText || '').replace(/\s+/g, ' ').trim();
+            if (!cleaned) return 'Obrolan Baru';
+            if (cleaned.length <= maxLength) return cleaned;
+            return `${cleaned.slice(0, maxLength - 3).trimEnd()}...`;
+        }
+
+        function trimChatRoomsList(rooms, maxRooms = MAX_CHAT_ROOMS, maxMsgs = MAX_MESSAGES_PER_ROOM) {
+            return rooms
+                .slice()
+                .sort((a, b) => b.updatedAt - a.updatedAt)
+                .slice(0, maxRooms)
+                .map(room => ({
+                    ...room,
+                    messages: room.messages.length > maxMsgs ? room.messages.slice(-maxMsgs) : room.messages.slice()
+                }));
+        }
+
+        function loadInitialChatRooms() {
+            const raw = localStorage.getItem('pandu_chat_rooms');
+            const parsed = safeJsonParse(raw, null);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                const normalized = parsed
+                    .filter(r => r && typeof r.id === 'string')
+                    .map(r => ({
+                        id: r.id,
+                        title: typeof r.title === 'string' && r.title.trim() ? r.title.trim() : 'Obrolan Baru',
+                        createdAt: Number(r.createdAt) || Date.now(),
+                        updatedAt: Number(r.updatedAt) || Number(r.createdAt) || Date.now(),
+                        messages: Array.isArray(r.messages)
+                            ? r.messages
+                                .filter(m => m && (m.role === 'user' || m.role === 'model' || m.role === 'bot') && typeof m.text === 'string')
+                                .map((m, idx) => ({
+                                    id: Number(m.id) || (Date.now() + idx),
+                                    role: m.role === 'user' ? 'user' : 'model',
+                                    text: m.text,
+                                    isRoast: !!m.isRoast,
+                                    isSummary: !!m.isSummary,
+                                    autoAddedCount: Number(m.autoAddedCount) || 0,
+                                    autoSkippedCount: Number(m.autoSkippedCount) || 0,
+                                    createdAt: Number(m.createdAt) || Date.now()
+                                }))
+                            : []
+                    }));
+                if (normalized.length > 0) return trimChatRoomsList(normalized);
+            }
+            return [createDefaultChatRoom()];
+        }
+
+        const initialChatRooms = loadInitialChatRooms();
+        const savedActiveRoomId = localStorage.getItem('pandu_active_room_id');
+        const resolvedActiveRoomId = initialChatRooms.some(r => r.id === savedActiveRoomId)
+            ? savedActiveRoomId
+            : initialChatRooms[0].id;
+
         let state = {
             activeTab: 'tasks',
             items: safeJsonParse(localStorage.getItem('pandu_items'), []) || [],
@@ -578,7 +678,8 @@
             secretPin: localStorage.getItem('pandu_secret_pin') || null,
             modelPref: localStorage.getItem('pandu_model_pref') || GEMINI_MODEL,
             pendingDiaryIdToOpen: null,
-            chatHistory: []
+            chatRooms: initialChatRooms,
+            activeRoomId: resolvedActiveRoomId
         };
 
         window.calculateAge = function() {
@@ -671,25 +772,19 @@
             document.getElementById('pin-status-text').innerText = state.secretPin ? 'PIN sudah aktif' : 'Belum diset';
 
             const statusTitle = document.getElementById('bot-status-title');
-            const welcomeMsg = document.getElementById('welcome-bot-msg');
             if (state.roastMode) {
                 if (statusTitle) {
                     statusTitle.innerText = 'Zkydev (Mode Galak 😈)';
                     statusTitle.className = 'text-[10px] font-bold text-red-500 tracking-wider sm:tracking-widest uppercase';
-                }
-                if (welcomeMsg) {
-                    welcomeMsg.innerHTML = 'Oh, masih hidup lu <strong>Pandu</strong>? Kirain udah <em>pensiun dini</em> gara-gara kebanyakan rebahan 🙄💀 Tugas tuh lihat masih numpuk, sempet-sempetnya buka chat. Cepetan mau ngomong apa—kalau nggak jelas <strong>langsung gue roasting abis-abisan</strong>, tapi yaudah <em>minimal kelarin satu lah biar hidup lu ada progresnya dikit.</em> 😈🔥';
-                    welcomeMsg.classList.add('roast');
                 }
             } else {
                 if (statusTitle) {
                     statusTitle.innerText = 'Zkydev · Teman Curhat & Tugas';
                     statusTitle.className = 'text-[10px] font-bold text-blue-500 tracking-wider sm:tracking-widest uppercase';
                 }
-                if (welcomeMsg) {
-                    welcomeMsg.innerHTML = 'Halo <strong>Pandu</strong>! Aku Zkydev, teman curhat sekaligus <em>partner produktivitasmu</em> 😊✨ Ada cerita seru di <strong>Diary</strong> hari ini, lagi capek kuliah, atau butuh ide tugas harian yang <strong>seru &amp; nggak monoton</strong>? Cerita aja di sini, aku selalu siap dengerin! 🥹💡<br><br><em class="text-xs">Tips: Aku bisa baca diary harianmu yang nggak dikunci lho, jadi kita bisa langsung ngobrolin ceritamu!</em>';
-                    welcomeMsg.classList.remove('roast');
-                }
+            }
+            if (typeof window.renderActiveChatRoom === 'function') {
+                window.renderActiveChatRoom();
             }
         };
 
@@ -719,7 +814,10 @@
             window.updateTabStyles();
             if (tab === 'diary') {
                 window.showDiaryList();
-            } else if (tab !== 'chat') {
+            } else if (tab === 'chat') {
+                window.closeChatHistoryView();
+                window.renderActiveChatRoom();
+            } else {
                 window.render();
             }
         };
@@ -917,6 +1015,17 @@
         window.chatAboutDiary = function(id) {
             const entry = state.diary.find(d => d.id === id);
             if (!entry || entry.isSecret) return;
+            const currentRoom = getActiveChatRoom();
+            if (currentRoom.messages.length > 0) {
+                const roomTitle = `📖 ${generateRoomTitle(entry.title, 28)}`;
+                const newRoom = createDefaultChatRoom(roomTitle);
+                state.chatRooms.unshift(newRoom);
+                state.activeRoomId = newRoom.id;
+                saveChatRoomsToStorage();
+            } else if (currentRoom.title === 'Obrolan Baru') {
+                currentRoom.title = `📖 ${generateRoomTitle(entry.title, 28)}`;
+                saveChatRoomsToStorage();
+            }
             window.switchTab('chat');
             const chatInput = document.getElementById('chat-input');
             const prettyDate = formatDiaryDateId(entry.date);
@@ -1399,29 +1508,35 @@
                             let buffer = '';
                             let fullText = '';
 
+                            const processSseLine = (rawLine) => {
+                                const line = rawLine.trim();
+                                if (!line.startsWith('data:')) return;
+                                const jsonPart = line.slice(5).trim();
+                                if (!jsonPart || jsonPart === '[DONE]') return;
+                                try {
+                                    const parsed = JSON.parse(jsonPart);
+                                    const parts = parsed?.candidates?.[0]?.content?.parts;
+                                    if (Array.isArray(parts)) {
+                                        const delta = parts.map(p => p?.text || '').join('');
+                                        if (delta) {
+                                            fullText += delta;
+                                            onChunk(fullText);
+                                        }
+                                    }
+                                } catch (e) {}
+                            };
+
                             while (true) {
                                 const { value, done } = await reader.read();
                                 if (done) break;
                                 buffer += decoder.decode(value, { stream: true });
                                 const lines = buffer.split('\n');
                                 buffer = lines.pop() || '';
-                                for (const rawLine of lines) {
-                                    const line = rawLine.trim();
-                                    if (!line.startsWith('data:')) continue;
-                                    const jsonPart = line.slice(5).trim();
-                                    if (!jsonPart || jsonPart === '[DONE]') continue;
-                                    try {
-                                        const parsed = JSON.parse(jsonPart);
-                                        const parts = parsed?.candidates?.[0]?.content?.parts;
-                                        if (Array.isArray(parts)) {
-                                            const delta = parts.map(p => p?.text || '').join('');
-                                            if (delta) {
-                                                fullText += delta;
-                                                onChunk(fullText);
-                                            }
-                                        }
-                                    } catch (e) {}
-                                }
+                                for (const rawLine of lines) processSseLine(rawLine);
+                            }
+                            buffer += decoder.decode();
+                            if (buffer.trim()) {
+                                for (const tailLine of buffer.split('\n')) processSseLine(tailLine);
                             }
                             if (fullText.trim()) return fullText.trim();
                             throw new Error('Respons AI kosong dari server.');
@@ -1470,12 +1585,328 @@
             return runGeminiRequest(contentsOrPrompt, systemInstruction, onChunk);
         }
 
+        /* ==================== CHAT ROOMS PERSISTENCE & SEARCH ==================== */
+        function getActiveChatRoom() {
+            let room = state.chatRooms.find(r => r.id === state.activeRoomId);
+            if (!room) {
+                if (state.chatRooms.length === 0) {
+                    room = createDefaultChatRoom();
+                    state.chatRooms.push(room);
+                } else {
+                    room = state.chatRooms[0];
+                }
+                state.activeRoomId = room.id;
+            }
+            return room;
+        }
+
+        function saveChatRoomsToStorage() {
+            state.chatRooms = trimChatRoomsList(state.chatRooms, MAX_CHAT_ROOMS, MAX_MESSAGES_PER_ROOM);
+            if (!state.chatRooms.some(r => r.id === state.activeRoomId) && state.chatRooms[0]) {
+                state.activeRoomId = state.chatRooms[0].id;
+            }
+            try {
+                localStorage.setItem('pandu_chat_rooms', JSON.stringify(state.chatRooms));
+                localStorage.setItem('pandu_active_room_id', state.activeRoomId);
+            } catch (err) {
+                // Jika kuota storage penuh, pangkas room lama lalu coba lagi
+                while (state.chatRooms.length > 1) {
+                    const removableIdx = state.chatRooms.findIndex(r => r.id !== state.activeRoomId);
+                    if (removableIdx === -1) break;
+                    state.chatRooms.splice(state.chatRooms.length - 1, 1);
+                    try {
+                        localStorage.setItem('pandu_chat_rooms', JSON.stringify(state.chatRooms));
+                        localStorage.setItem('pandu_active_room_id', state.activeRoomId);
+                        break;
+                    } catch (e2) {}
+                }
+            }
+        }
+
+        function appendMessageToRoom(roomId, msgObj, newTitleIfDefault = null) {
+            let liveRoom = state.chatRooms.find(r => r.id === roomId);
+            if (!liveRoom) {
+                liveRoom = getActiveChatRoom();
+            }
+            liveRoom.messages.push(msgObj);
+            if (newTitleIfDefault && liveRoom.title === 'Obrolan Baru') {
+                liveRoom.title = newTitleIfDefault;
+                if (state.activeRoomId === liveRoom.id) {
+                    const titleLabel = document.getElementById('active-room-title-label');
+                    if (titleLabel) titleLabel.textContent = liveRoom.title;
+                }
+            }
+            liveRoom.updatedAt = Date.now();
+            saveChatRoomsToStorage();
+            const historyView = document.getElementById('chat-history-view');
+            if (historyView && !historyView.classList.contains('hidden')) {
+                window.renderChatRoomsList();
+            }
+        }
+
+        function getWelcomeBubbleHtml() {
+            return state.roastMode
+                ? `<div class="chat-bubble-bot roast p-4 leading-relaxed" id="welcome-bot-msg">Oh, masih hidup lu <strong>Pandu</strong>? Kirain udah <em>pensiun dini</em> gara-gara kebanyakan rebahan 🙄💀 Tugas tuh lihat masih numpuk, sempet-sempetnya buka chat. Cepetan mau ngomong apa—kalau nggak jelas <strong>langsung gue roasting abis-abisan</strong>, tapi yaudah <em>minimal kelarin satu lah biar hidup lu ada progresnya dikit.</em> 😈🔥</div>`
+                : `<div class="chat-bubble-bot p-4 text-blue-800 leading-relaxed" id="welcome-bot-msg">Halo <strong>Pandu</strong>! Aku Zkydev, teman curhat sekaligus <em>partner produktivitasmu</em> 😊✨ Ada cerita seru di <strong>Diary</strong> hari ini, lagi capek kuliah, atau butuh ide tugas harian yang <strong>seru &amp; nggak monoton</strong>? Cerita aja di sini, aku selalu siap dengerin! 🥹💡<br><br><em class="text-xs">Tips: Aku bisa baca diary harianmu yang nggak dikunci lho, jadi kita bisa langsung ngobrolin ceritamu!</em></div>`;
+        }
+
+        function createAutoTaskBannerHtml(count, skippedCount) {
+            if (!count || count <= 0) return '';
+            const dupNote = skippedCount > 0 ? ` (${skippedCount} duplikat dicegah)` : '';
+            return `<br><br><span class="inline-block text-[10px] text-emerald-700 font-bold bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200">✨ ${count} tugas unik ditambahkan ke tab TUGAS!${dupNote}</span>`;
+        }
+
+        window.renderActiveChatRoom = function() {
+            const room = getActiveChatRoom();
+            const titleLabel = document.getElementById('active-room-title-label');
+            const countBadge = document.getElementById('chat-room-count-badge');
+            if (titleLabel) titleLabel.textContent = room.title || 'Obrolan Baru';
+            if (countBadge) countBadge.textContent = String(state.chatRooms.length);
+
+            const msgBox = document.getElementById('chat-messages');
+            if (!msgBox) return;
+
+            if (room.messages.length === 0) {
+                msgBox.innerHTML = getWelcomeBubbleHtml();
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            room.messages.forEach(msg => {
+                const div = document.createElement('div');
+                if (msg.role === 'user') {
+                    div.className = 'chat-bubble-user p-4 text-blue-900 self-end ml-auto max-w-[85%] shadow-sm font-medium break-words';
+                    div.textContent = msg.text;
+                } else {
+                    div.className = msg.isRoast
+                        ? 'chat-bubble-bot roast p-4 max-w-[85%] shadow-sm leading-relaxed break-words'
+                        : 'chat-bubble-bot p-4 text-blue-800 max-w-[85%] shadow-sm leading-relaxed break-words';
+                    const prefix = msg.isSummary ? '<strong>📊 Rekap Harian:</strong><br><br>' : '';
+                    const banner = createAutoTaskBannerHtml(msg.autoAddedCount, msg.autoSkippedCount);
+                    div.innerHTML = prefix + formatChatHtml(msg.text) + banner;
+                }
+                frag.appendChild(div);
+            });
+            msgBox.innerHTML = '';
+            msgBox.appendChild(frag);
+            msgBox.scrollTop = msgBox.scrollHeight;
+        };
+
+        window.openChatHistoryView = function() {
+            const roomView = document.getElementById('chat-room-view');
+            const historyView = document.getElementById('chat-history-view');
+            if (roomView) roomView.classList.add('hidden');
+            if (historyView) historyView.classList.remove('hidden');
+            window.renderChatRoomsList();
+            const searchEl = document.getElementById('chat-search-input');
+            if (searchEl) setTimeout(() => searchEl.focus(), 60);
+        };
+
+        window.closeChatHistoryView = function() {
+            const roomView = document.getElementById('chat-room-view');
+            const historyView = document.getElementById('chat-history-view');
+            if (historyView) historyView.classList.add('hidden');
+            if (roomView) roomView.classList.remove('hidden');
+            if (typeof isChatSending === 'undefined' || !isChatSending) {
+                window.renderActiveChatRoom();
+            }
+        };
+
+        window.createNewChatRoom = function() {
+            if (isChatSending) return;
+            const current = getActiveChatRoom();
+            if (current.messages.length === 0 && current.title === 'Obrolan Baru') {
+                window.closeChatHistoryView();
+                window.renderActiveChatRoom();
+                const input = document.getElementById('chat-input');
+                if (input) input.focus();
+                return;
+            }
+            const newRoom = createDefaultChatRoom();
+            state.chatRooms.unshift(newRoom);
+            state.activeRoomId = newRoom.id;
+            saveChatRoomsToStorage();
+            window.closeChatHistoryView();
+            window.renderActiveChatRoom();
+            const input = document.getElementById('chat-input');
+            if (input) input.focus();
+            window.showToast('💬 Room chat baru dibuat!');
+        };
+
+        window.selectChatRoom = function(roomId) {
+            if (isChatSending) return;
+            if (!state.chatRooms.some(r => r.id === roomId)) return;
+            state.activeRoomId = roomId;
+            saveChatRoomsToStorage();
+            window.closeChatHistoryView();
+            window.renderActiveChatRoom();
+        };
+
+        let editingChatRoomId = null;
+
+        window.renameChatRoom = function(roomId) {
+            editingChatRoomId = editingChatRoomId === roomId ? null : roomId;
+            window.renderChatRoomsList();
+            if (editingChatRoomId) {
+                const inp = document.getElementById(`rename-room-input-${roomId}`);
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }
+        };
+
+        window.saveRenameChatRoom = function(roomId) {
+            const room = state.chatRooms.find(r => r.id === roomId);
+            const inp = document.getElementById(`rename-room-input-${roomId}`);
+            if (room && inp) {
+                const cleaned = inp.value.trim();
+                if (cleaned) {
+                    room.title = cleaned.slice(0, 50);
+                    room.updatedAt = Date.now();
+                    saveChatRoomsToStorage();
+                    if (state.activeRoomId === roomId) {
+                        const titleLabel = document.getElementById('active-room-title-label');
+                        if (titleLabel) titleLabel.textContent = room.title;
+                    }
+                }
+            }
+            editingChatRoomId = null;
+            window.renderChatRoomsList();
+        };
+
+        window.cancelRenameChatRoom = function() {
+            editingChatRoomId = null;
+            window.renderChatRoomsList();
+        };
+
+        window.deleteChatRoom = function(roomId) {
+            if (!confirm('Hapus room chat ini beserta riwayat pesannya?')) return;
+            state.chatRooms = state.chatRooms.filter(r => r.id !== roomId);
+            if (state.chatRooms.length === 0) {
+                const fresh = createDefaultChatRoom();
+                state.chatRooms.push(fresh);
+                state.activeRoomId = fresh.id;
+            } else if (state.activeRoomId === roomId) {
+                state.activeRoomId = state.chatRooms[0].id;
+            }
+            saveChatRoomsToStorage();
+            window.renderChatRoomsList();
+            window.renderActiveChatRoom();
+        };
+
+        function formatRoomTimeLabel(ts) {
+            if (!ts) return '';
+            const d = new Date(ts);
+            const now = new Date();
+            const sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+            if (sameDay) {
+                return d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            }
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+        }
+
+        window.renderChatRoomsList = function() {
+            const listEl = document.getElementById('chat-rooms-list');
+            const searchEl = document.getElementById('chat-search-input');
+            const clearBtn = document.getElementById('chat-search-clear');
+            if (!listEl) return;
+
+            const query = (searchEl ? searchEl.value : '').trim();
+            const qLower = query.toLowerCase();
+            if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+            const sorted = state.chatRooms.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+            const matched = [];
+            const rolePrefix = (role) => (role === 'user' ? 'Kamu: ' : 'Zkydev: ');
+            sorted.forEach(room => {
+                if (!qLower) {
+                    const lastMsg = room.messages[room.messages.length - 1];
+                    matched.push({
+                        room,
+                        snippet: lastMsg
+                            ? `${rolePrefix(lastMsg.role)}${lastMsg.text.slice(0, 90)}`
+                            : 'Belum ada pesan — ketik untuk mulai ngobrol',
+                        hitCount: 0
+                    });
+                    return;
+                }
+                const titleHit = room.title.toLowerCase().includes(qLower);
+                const msgHits = room.messages.filter(m => m.text.toLowerCase().includes(qLower));
+                if (!titleHit && msgHits.length === 0) return;
+
+                let snippet = 'Cocok dengan judul room';
+                if (msgHits.length > 0) {
+                    const hitMsg = msgHits[msgHits.length - 1];
+                    const hitText = hitMsg.text;
+                    const idx = hitText.toLowerCase().indexOf(qLower);
+                    const start = Math.max(0, idx - 22);
+                    const end = Math.min(hitText.length, idx + qLower.length + 55);
+                    snippet = `${rolePrefix(hitMsg.role)}${start > 0 ? '...' : ''}${hitText.slice(start, end)}${end < hitText.length ? '...' : ''}`;
+                } else if (room.messages.length > 0) {
+                    const lastMsg = room.messages[room.messages.length - 1];
+                    snippet = `${rolePrefix(lastMsg.role)}${lastMsg.text.slice(0, 90)}`;
+                }
+                matched.push({ room, snippet, hitCount: msgHits.length + (titleHit ? 1 : 0) });
+            });
+
+            if (matched.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-10 px-4">
+                    <div class="text-3xl mb-2 opacity-30">🔍</div>
+                    <p class="text-xs text-blue-400 italic">Tidak ada riwayat chat yang cocok dengan "${escapeHtml(query)}".</p>
+                </div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            matched.forEach(({ room, snippet, hitCount }) => {
+                const isActive = room.id === state.activeRoomId;
+                const isEditing = editingChatRoomId === room.id;
+                const card = document.createElement('div');
+                card.className = `perf-card p-3 rounded-2xl border transition ${isActive ? 'bg-blue-50/70 border-blue-400 ring-1 ring-blue-200' : 'bg-white border-blue-100 hover:border-blue-300'}`;
+                if (isEditing) {
+                    card.innerHTML = `
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="rename-room-input-${escapeHtml(room.id)}" value="${escapeHtml(room.title)}" maxlength="50" onkeypress="if(event.key==='Enter') window.saveRenameChatRoom('${escapeHtml(room.id)}')" class="flex-1 min-w-0 px-3 py-1.5 bg-white rounded-xl border border-blue-300 text-xs font-bold text-blue-900 outline-none focus:ring-2 focus:ring-blue-300">
+                            <button type="button" onclick="window.saveRenameChatRoom('${escapeHtml(room.id)}')" class="px-2.5 py-1.5 bg-blue-600 text-white rounded-xl text-[11px] font-bold">Simpan</button>
+                            <button type="button" onclick="window.cancelRenameChatRoom()" class="px-2 py-1.5 bg-gray-100 text-gray-600 rounded-xl text-[11px] font-bold">Batal</button>
+                        </div>
+                    `;
+                } else {
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <button type="button" onclick="window.selectChatRoom('${escapeHtml(room.id)}')" class="flex-1 text-left min-w-0">
+                                <div class="flex items-center gap-1.5 mb-0.5 flex-wrap">
+                                    ${isActive ? '<span class="text-[9px] font-extrabold bg-blue-600 text-white px-1.5 py-0.5 rounded-full">AKTIF</span>' : ''}
+                                    <h4 class="text-xs font-bold text-blue-900 truncate max-w-[190px] sm:max-w-[260px]">${escapeHtml(room.title)}</h4>
+                                </div>
+                                <p class="text-[11px] text-gray-500 line-clamp-2 leading-snug">${escapeHtml(snippet)}</p>
+                                <div class="flex items-center gap-2 mt-1.5 text-[9.5px] font-semibold text-blue-400">
+                                    <span>🕒 ${formatRoomTimeLabel(room.updatedAt)}</span>
+                                    <span>•</span>
+                                    <span>${room.messages.length} pesan</span>
+                                    ${hitCount > 0 ? `<span class="text-emerald-600 font-bold">• ${hitCount} cocok</span>` : ''}
+                                </div>
+                            </button>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="window.renameChatRoom('${escapeHtml(room.id)}')" aria-label="Ubah nama room ${escapeHtml(room.title)}" class="p-1.5 text-blue-400 hover:text-blue-700 rounded-lg hover:bg-blue-50 transition text-xs" title="Ubah Nama">✏️</button>
+                                <button type="button" onclick="window.deleteChatRoom('${escapeHtml(room.id)}')" aria-label="Hapus room ${escapeHtml(room.title)}" class="p-1.5 text-red-300 hover:text-red-500 rounded-lg hover:bg-red-50 transition text-xs" title="Hapus Room">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                }
+                listEl.appendChild(card);
+            });
+        };
+
         window.requestDailySummary = async function() {
             if (!state.apiKey) {
                 window.showToast('Masukkan API Key di Pengaturan ⚙️ dulu ya!', true);
                 window.toggleSettings();
                 return;
             }
+            const room = getActiveChatRoom();
+            const targetRoomId = room.id;
             const msgBox = document.getElementById('chat-messages');
             const loader = document.createElement('div');
             loader.className = 'chat-bubble-bot p-4 italic text-blue-500 flex items-center gap-2';
@@ -1495,12 +1926,18 @@
             try {
                 const rawText = await fetchGemini(promptText, sys);
                 loader.remove();
-                const botHtml = formatChatHtml(rawText);
-                const botClass = state.roastMode
-                    ? 'chat-bubble-bot roast p-4 max-w-[85%] shadow-sm leading-relaxed'
-                    : 'chat-bubble-bot p-4 text-blue-800 max-w-[85%] shadow-sm leading-relaxed';
-                msgBox.innerHTML += `<div class="${botClass}"><strong>📊 Rekap Harian:</strong><br><br>${botHtml}</div>`;
-                if (state.isVoiceOn) window.speakText(botHtml);
+                appendMessageToRoom(targetRoomId, {
+                    id: Date.now(),
+                    role: 'model',
+                    text: rawText,
+                    isRoast: state.roastMode,
+                    isSummary: true,
+                    createdAt: Date.now()
+                }, '📊 Rekap Harian');
+                if (state.activeRoomId === targetRoomId) {
+                    window.renderActiveChatRoom();
+                }
+                if (state.isVoiceOn) window.speakText(formatChatHtml(rawText));
             } catch (e) {
                 loader.remove();
                 msgBox.innerHTML += `<div class="chat-bubble-bot p-4 text-red-600 border border-red-200 bg-red-50">Gagal terhubung: ${escapeHtml(e.message)}</div>`;
@@ -1509,6 +1946,23 @@
         };
 
         let isChatSending = false;
+
+        function buildGeminiContents(previousMessages, nextUserText) {
+            const combined = [...previousMessages, { role: 'user', text: nextUserText }];
+            const normalized = [];
+            for (const m of combined) {
+                const msgText = String(m?.text || '').trim();
+                if (!msgText) continue;
+                const role = m.role === 'model' ? 'model' : 'user';
+                const prev = normalized[normalized.length - 1];
+                if (prev && prev.role === role) {
+                    prev.parts[0].text += `\n\n${msgText}`;
+                } else {
+                    normalized.push({ role, parts: [{ text: msgText }] });
+                }
+            }
+            return normalized;
+        }
 
         window.sendMessage = async function() {
             if (isChatSending) return;
@@ -1522,7 +1976,25 @@
             }
 
             isChatSending = true;
+            const room = getActiveChatRoom();
+            const targetRoomId = room.id;
+            const previousMessages = room.messages.slice(-8);
+            const hadZeroMessages = room.messages.length === 0;
+
+            // Simpan pesan user ke localStorage langsung agar aman meski keluar aplikasi mendadak
+            appendMessageToRoom(targetRoomId, {
+                id: Date.now(),
+                role: 'user',
+                text,
+                createdAt: Date.now()
+            }, generateRoomTitle(text));
+
             const msgBox = document.getElementById('chat-messages');
+            const welcomeEl = document.getElementById('welcome-bot-msg');
+            if (welcomeEl && hadZeroMessages) {
+                welcomeEl.remove();
+            }
+
             const userDiv = document.createElement('div');
             userDiv.className = 'chat-bubble-user p-4 text-blue-900 self-end ml-auto max-w-[85%] shadow-sm font-medium break-words';
             userDiv.textContent = text;
@@ -1575,20 +2047,20 @@ ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
 ]
 [/AUTOTASK]`;
 
-            const contents = [
-                ...state.chatHistory.slice(-6),
-                { role: 'user', parts: [{ text }] }
-            ];
+            const contents = buildGeminiContents(previousMessages, text);
 
             let botDiv = null;
             let rafId = null;
             let latestPreview = '';
-            const botClass = state.roastMode
+            let latestRawStream = '';
+            const isRoastReply = state.roastMode;
+            const botClass = isRoastReply
                 ? 'chat-bubble-bot roast p-4 max-w-[85%] shadow-sm leading-relaxed break-words'
                 : 'chat-bubble-bot p-4 text-blue-800 max-w-[85%] shadow-sm leading-relaxed break-words';
 
             try {
                 let rawReply = await fetchGeminiStream(contents, systemInstruction, (partial) => {
+                    latestRawStream = partial;
                     if (!botDiv) {
                         loader.remove();
                         botDiv = document.createElement('div');
@@ -1618,21 +2090,19 @@ ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
                     msgBox.appendChild(botDiv);
                 }
 
-                state.chatHistory.push({ role: 'user', parts: [{ text }] });
-                state.chatHistory.push({ role: 'model', parts: [{ text: rawReply }] });
-
                 const taskRegex = /\[AUTOTASK\]([\s\S]*?)\[\/AUTOTASK\]/i;
                 const match = rawReply.match(taskRegex);
-                let autoAddedBanner = '';
+                let autoAddedCount = 0;
+                let autoSkippedCount = 0;
 
                 if (match) {
                     try {
                         let jsonBody = match[1].trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
                         const newTasks = JSON.parse(jsonBody);
                         if (Array.isArray(newTasks) && newTasks.length > 0) {
-                            const { accepted, skippedCount } = deduplicateAutoTasks(newTasks, 5);
-                            if (accepted.length > 0) {
-                                accepted.forEach((t, idx) => {
+                            const deduped = deduplicateAutoTasks(newTasks, 5);
+                            if (deduped.accepted.length > 0) {
+                                deduped.accepted.forEach((t, idx) => {
                                     state.items.push({
                                         id: Date.now() + idx,
                                         text: t.task,
@@ -1644,21 +2114,43 @@ ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
                                 });
                                 window.save();
                                 if (state.activeTab === 'tasks') window.render();
-                                const dupNote = skippedCount > 0 ? ` (${skippedCount} duplikat dicegah)` : '';
-                                autoAddedBanner = `<br><br><span class="inline-block text-[10px] text-emerald-700 font-bold bg-emerald-100 px-3 py-1.5 rounded-xl border border-emerald-200">✨ ${accepted.length} tugas unik ditambahkan ke tab TUGAS!${dupNote}</span>`;
+                                autoAddedCount = deduped.accepted.length;
+                                autoSkippedCount = deduped.skippedCount;
                             }
                         }
                     } catch (err) {}
                     rawReply = rawReply.replace(taskRegex, '').trim();
                 }
 
-                const botHtml = formatChatHtml(rawReply) + autoAddedBanner;
+                appendMessageToRoom(targetRoomId, {
+                    id: Date.now() + 1,
+                    role: 'model',
+                    text: rawReply,
+                    isRoast: isRoastReply,
+                    autoAddedCount,
+                    autoSkippedCount,
+                    createdAt: Date.now()
+                });
+
+                const botHtml = formatChatHtml(rawReply) + createAutoTaskBannerHtml(autoAddedCount, autoSkippedCount);
                 botDiv.innerHTML = botHtml;
                 if (state.isVoiceOn) window.speakText(botHtml);
             } catch (e) {
                 if (rafId !== null) cancelAnimationFrame(rafId);
                 if (loader.parentNode) loader.remove();
-                if (botDiv && !botDiv.textContent.trim()) botDiv.remove();
+                const partialClean = latestRawStream.replace(/\[AUTOTASK\][\s\S]*$/i, '').trim();
+                if (partialClean) {
+                    appendMessageToRoom(targetRoomId, {
+                        id: Date.now() + 1,
+                        role: 'model',
+                        text: partialClean,
+                        isRoast: isRoastReply,
+                        createdAt: Date.now()
+                    });
+                    if (botDiv) botDiv.innerHTML = formatChatHtml(partialClean);
+                } else if (botDiv && !botDiv.textContent.trim()) {
+                    botDiv.remove();
+                }
                 const errDiv = document.createElement('div');
                 errDiv.className = 'chat-bubble-bot p-4 text-red-600 border border-red-200 bg-red-50 break-words';
                 errDiv.textContent = `Gagal terhubung: ${e.message}`;
@@ -1670,10 +2162,24 @@ ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
         };
 
         window.resetChat = function() {
-            state.chatHistory = [];
-            document.getElementById('chat-messages').innerHTML = state.roastMode
-                ? `<div class="chat-bubble-bot roast p-4">Chat udah dibersihin tuh, <strong>Pandu</strong>. <em>Pura-pura lupa ya sama tugas yang belum kelar?</em> 🙄💀 Sini ngomong, jangan harap gue jadi kalem!</div>`
-                : `<div class="chat-bubble-bot p-4 text-blue-800">Oke <strong>Pan</strong>, chat sudah dibersihkan! <em>Siap dengerin cerita barumu lagi nih</em> 😊✨</div>`;
+            if (isChatSending) return;
+            const room = getActiveChatRoom();
+            if (room.messages.length === 0) {
+                window.renderActiveChatRoom();
+                return;
+            }
+            if (!confirm('Bersihkan semua riwayat pesan di room ini?')) return;
+            room.messages = [];
+            room.title = 'Obrolan Baru';
+            room.updatedAt = Date.now();
+            saveChatRoomsToStorage();
+            window.renderActiveChatRoom();
+            const msgBox = document.getElementById('chat-messages');
+            if (msgBox) {
+                msgBox.innerHTML = state.roastMode
+                    ? `<div class="chat-bubble-bot roast p-4" id="welcome-bot-msg">Chat udah dibersihin tuh, <strong>Pandu</strong>. <em>Pura-pura lupa ya sama tugas yang belum kelar?</em> 🙄💀 Sini ngomong, jangan harap gue jadi kalem!</div>`
+                    : `<div class="chat-bubble-bot p-4 text-blue-800" id="welcome-bot-msg">Oke <strong>Pan</strong>, chat sudah dibersihkan! <em>Siap dengerin cerita barumu lagi nih</em> 😊✨</div>`;
+            }
         };
 
         window.toggleRoastMode = function() {
@@ -1735,8 +2241,14 @@ ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
         };
 
         window.exportTasksCode = function() {
-            const exportData = { tasks: state.items.filter(i => i.type === 'tasks'), diary: state.diary };
-            if (exportData.tasks.length === 0 && exportData.diary.length === 0) {
+            const exportData = {
+                tasks: state.items.filter(i => i.type === 'tasks'),
+                diary: state.diary,
+                chatRooms: state.chatRooms,
+                activeRoomId: state.activeRoomId
+            };
+            const hasChat = state.chatRooms.some(r => r.messages.length > 0);
+            if (exportData.tasks.length === 0 && exportData.diary.length === 0 && !hasChat) {
                 window.showToast('Wah, belum ada data yang bisa disalin nih!', true);
                 return;
             }
@@ -1780,9 +2292,16 @@ ATURAN KHUSUS PEMBUATAN TUGAS [AUTOTASK]:
                 let decoded = new TextDecoder().decode(bytes);
                 if (decoded.startsWith('%7B') || decoded.startsWith('%5B')) decoded = decodeURIComponent(decoded);
                 const data = JSON.parse(decoded);
-                if (confirm('Timpa data Tugas & Diary lama?')) {
+                if (confirm('Timpa data Tugas, Diary & Riwayat Chat lama?')) {
                     state.items = state.items.filter(i => i.type !== 'tasks').concat(Array.isArray(data) ? data : data.tasks || []);
                     if (Array.isArray(data.diary)) state.diary = data.diary;
+                    if (Array.isArray(data.chatRooms) && data.chatRooms.length > 0) {
+                        state.chatRooms = trimChatRoomsList(data.chatRooms);
+                        state.activeRoomId = typeof data.activeRoomId === 'string' && state.chatRooms.some(r => r.id === data.activeRoomId)
+                            ? data.activeRoomId
+                            : state.chatRooms[0].id;
+                        saveChatRoomsToStorage();
+                    }
                     window.save();
                     window.saveDiaryToStorage();
                     window.location.reload();
